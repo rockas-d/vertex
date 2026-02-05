@@ -228,16 +228,17 @@ export function GradientVector({
     geom.setIndex(new THREE.BufferAttribute(data.indices, 1));
 
     return geom;
-  }, [showSurface, parser, gridRange, equation]);
+  }, [showSurface, parser, gridRange]);
 
   useEffect(() => {
+    const mesh = surfaceMeshRef.current;
     return () => {
-      surfaceMeshRef.current?.geometry?.dispose();
-      if (surfaceMeshRef.current) {
-        if (Array.isArray(surfaceMeshRef.current.material)) {
-          surfaceMeshRef.current.material.forEach((mat) => mat.dispose());
+      mesh?.geometry?.dispose();
+      if (mesh) {
+        if (Array.isArray(mesh.material)) {
+          mesh.material.forEach((mat) => mat.dispose());
         } else {
-          surfaceMeshRef.current.material?.dispose();
+          mesh.material?.dispose();
         }
       }
     };

@@ -24,17 +24,20 @@ export function Footer({ className }: FooterProps) {
       )}
     >
       <div className="container-full py-8">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-          <div className="flex flex-col gap-2">
+        <div className="md:hidden flex justify-between">
+          <div className="flex flex-col justify-between">
             <Link href="/" className="flex items-center gap-2">
               <Logo3D size={40} />
             </Link>
             <span className="mono text-xs text-muted-foreground">
               Mathematics, visualized
             </span>
+            <span className="mono text-xs text-muted-foreground">
+              &copy; {new Date().getFullYear()} rockas.dev
+            </span>
           </div>
 
-          <nav className="flex flex-wrap gap-6">
+          <nav className="flex flex-col items-end gap-3">
             {footerLinks.map((link) => (
               <Link
                 key={link.href}
@@ -45,10 +48,34 @@ export function Footer({ className }: FooterProps) {
               </Link>
             ))}
           </nav>
+        </div>
 
-          <div className="mono text-xs text-muted-foreground">
-            &copy; {new Date().getFullYear()} Demetrios Rockas
+        <div className="hidden md:flex justify-between items-center">
+          <div className="flex items-center gap-6">
+            <Link href="/">
+              <Logo3D size={100} />
+            </Link>
+            <div className="flex flex-col justify-center h-[100px] relative">
+              <span className="mono text-xs text-muted-foreground">
+                Mathematics, visualized
+              </span>
+              <span className="mono text-xs text-muted-foreground absolute bottom-0 whitespace-nowrap">
+                &copy; {new Date().getFullYear()} rockas.dev
+              </span>
+            </div>
           </div>
+
+          <nav className="flex flex-col items-end gap-3">
+            {footerLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="mono text-xs text-muted-foreground hover:text-foreground transition-colors"
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
         </div>
       </div>
     </footer>

@@ -17,6 +17,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://vertex.app"),
   title: "Vertex — Mathematics, Visualized",
   description:
     "A WebGL-powered sandbox for exploring mathematics visually — from matrix transformations and Fourier decomposition to parametric surfaces and strange attractors.",
@@ -31,6 +32,20 @@ export const metadata: Metadata = {
     "interactive",
     "education",
   ],
+  openGraph: {
+    title: "Vertex — Mathematics, Visualized",
+    description:
+      "A WebGL-powered sandbox for exploring mathematics visually — from matrix transformations and Fourier decomposition to parametric surfaces and strange attractors.",
+    url: "https://vertex.app",
+    siteName: "Vertex",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Vertex — Mathematics, Visualized",
+    description:
+      "A WebGL-powered sandbox for exploring mathematics visually — from matrix transformations and Fourier decomposition to parametric surfaces and strange attractors.",
+  },
 };
 
 export default function RootLayout({

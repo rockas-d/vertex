@@ -29,7 +29,7 @@ const getVisualization = cache(async (id: string): Promise<Visualization | null>
 
 export async function generateMetadata(
   { params }: Props,
-  parent: ResolvingMetadata
+  _parent: ResolvingMetadata
 ): Promise<Metadata> {
   const { id } = await params;
   const visualization = await getVisualization(id);

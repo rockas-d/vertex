@@ -9,6 +9,7 @@ const CROSSFADE = 0.15;
 const CROSSFADE_FAST = 0.08;
 const FOOTER_SCROLL_START = 0.92;
 const FOOTER_SCROLL_SPEED = 3;
+const FOOTER_SCROLL_SPEED_MOBILE = 10;
 
 interface ShapeConfig {
   id: string;
@@ -217,9 +218,12 @@ function MorphingVisualization() {
       isMobile,
     );
 
+    const footerSpeed = isMobile
+      ? FOOTER_SCROLL_SPEED_MOBILE
+      : FOOTER_SCROLL_SPEED;
     const targetFooterOffset =
       targetProgress > FOOTER_SCROLL_START
-        ? (targetProgress - FOOTER_SCROLL_START) * FOOTER_SCROLL_SPEED
+        ? (targetProgress - FOOTER_SCROLL_START) * footerSpeed
         : 0;
     footerOffset.current +=
       (targetFooterOffset - footerOffset.current) * lerpFactor;
@@ -522,12 +526,12 @@ function MatrixCube({ opacity, scale }: ShapeProps) {
     if (innerRef.current) {
       const pulseScale = 1 + Math.sin(state.clock.elapsedTime * 1.5) * 0.2;
       innerRef.current.scale.setScalar(pulseScale);
-      
+
       const t = state.clock.elapsedTime * 0.3;
       innerRef.current.rotation.x = Math.sin(t) * 0.3;
       innerRef.current.rotation.z = Math.cos(t * 0.7) * 0.2;
     }
-    
+
     // Counter-rotate to cancel parent's rotation from ShapeWrapper
     if (axesRef.current) {
       axesRef.current.rotation.y = -state.clock.elapsedTime * 0.08;
@@ -585,7 +589,7 @@ function MatrixRotation({ opacity, scale }: ShapeProps) {
       innerRef.current.rotation.x = t * 0.4;
       innerRef.current.rotation.y = t * 0.3;
     }
-    
+
     // Counter-rotate to cancel parent's rotation from ShapeWrapper
     if (axesRef.current) {
       axesRef.current.rotation.y = -state.clock.elapsedTime * 0.08;
@@ -932,9 +936,11 @@ function CameraController() {
   const { camera } = useThree();
 
   useFrame((state) => {
+    /* eslint-disable react-hooks/immutability -- R3F pattern: camera mutation in useFrame is standard */
     camera.position.x = Math.sin(state.clock.elapsedTime * 0.02) * 0.4;
     camera.position.y = Math.cos(state.clock.elapsedTime * 0.015) * 0.25;
     camera.lookAt(0, 0, 0);
+    /* eslint-enable react-hooks/immutability */
   });
 
   return null;

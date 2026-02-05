@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { Button } from "@/components/ui/button";
@@ -66,10 +67,13 @@ export function Header() {
             ) : user ? (
               <div className="flex items-center gap-3">
                 {user.user_metadata?.avatar_url && (
-                  <img
+                  <Image
                     src={user.user_metadata.avatar_url}
                     alt={user.user_metadata.user_name || "User"}
-                    className="w-8 h-8 rounded-full"
+                    width={32}
+                    height={32}
+                    className="rounded-full"
+                    unoptimized
                   />
                 )}
                 <span className="text-sm hidden sm:inline">

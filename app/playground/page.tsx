@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useCallback, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import { Header } from "@/components/layout";
 import { OnboardingModal, HelpButton } from "@/components/onboarding";
@@ -41,45 +41,37 @@ const DEFAULT_MATRIX: Matrix2D = [
   [0, 1],
 ];
 
+function getInitialStateFromPreset(presetId: string | null) {
+  const preset = presetId ? getPresetById(presetId) : null;
+  return {
+    visualizationType: preset?.visualizationType || "parametric-surface" as VisualizationType,
+    equation: preset?.equation || DEFAULT_EQUATIONS[preset?.visualizationType || "parametric-surface"],
+    matrix: (preset?.matrix as Matrix2D | Matrix3D) || DEFAULT_MATRIX,
+    attractorType: (preset?.attractorType || "lorenz") as "lorenz" | "rossler",
+    parameters: preset?.parameters?.map(p => ({
+      name: p.name,
+      value: p.value,
+      min: p.min,
+      max: p.max,
+      step: p.step,
+    })) || [],
+    loadedPreset: preset || null,
+  };
+}
+
 export default function PlaygroundPage() {
   const searchParams = useSearchParams();
   const presetId = searchParams.get("preset");
+  
+  const initialState = useMemo(() => getInitialStateFromPreset(presetId), [presetId]);
 
-  const [visualizationType, setVisualizationType] = useState<VisualizationType>("parametric-surface");
-  const [equation, setEquation] = useState("");
-  const [matrix, setMatrix] = useState<Matrix2D | Matrix3D>(DEFAULT_MATRIX);
-  const [attractorType, setAttractorType] = useState<"lorenz" | "rossler">("lorenz");
-  const [parameters, setParameters] = useState<Parameter[]>([]);
+  const [visualizationType, setVisualizationType] = useState<VisualizationType>(initialState.visualizationType);
+  const [equation, setEquation] = useState(initialState.equation);
+  const [matrix, setMatrix] = useState<Matrix2D | Matrix3D>(initialState.matrix);
+  const [attractorType, setAttractorType] = useState<"lorenz" | "rossler">(initialState.attractorType);
+  const [parameters, setParameters] = useState<Parameter[]>(initialState.parameters);
   const [error, setError] = useState<string | null>(null);
-  const [loadedPreset, setLoadedPreset] = useState<Preset | null>(null);
-
-  useEffect(() => {
-    if (presetId) {
-      const preset = getPresetById(presetId);
-      if (preset) {
-        setLoadedPreset(preset);
-        setVisualizationType(preset.visualizationType);
-        setEquation(preset.equation || DEFAULT_EQUATIONS[preset.visualizationType]);
-        if (preset.matrix) {
-          setMatrix(preset.matrix as Matrix2D | Matrix3D);
-        }
-        if (preset.attractorType) {
-          setAttractorType(preset.attractorType);
-        }
-        if (preset.parameters) {
-          setParameters(preset.parameters.map(p => ({
-            name: p.name,
-            value: p.value,
-            min: p.min,
-            max: p.max,
-            step: p.step,
-          })));
-        }
-      }
-    } else {
-      setEquation(DEFAULT_EQUATIONS["parametric-surface"]);
-    }
-  }, [presetId]);
+  const [loadedPreset, setLoadedPreset] = useState<Preset | null>(initialState.loadedPreset);
 
   const handleTypeChange = useCallback((type: VisualizationType) => {
     setVisualizationType(type);

@@ -47,19 +47,34 @@ function FeaturesIntro() {
         initial="hidden"
         whileInView="visible"
         viewport={viewport.half}
-        className="absolute bottom-12 sm:bottom-16 lg:bottom-20 right-[15%] sm:right-[18%] lg:right-[20%] z-10 text-left"
+        className="sm:hidden absolute bottom-16 left-0 right-0 z-10 flex justify-center"
+      >
+        <motion.div variants={staggerItemBlur} className="flex items-center gap-3 text-center">
+          <span className="text-lg font-black tracking-tight text-[#a855f7]">motion</span>
+          <span className="text-[#a855f7]/50">·</span>
+          <span className="text-lg font-black tracking-tight text-foreground">geometry</span>
+          <span className="text-[#a855f7]/50">·</span>
+          <span className="text-lg font-black tracking-tight text-foreground">intuition</span>
+        </motion.div>
+      </motion.div>
+      <motion.div
+        variants={staggerContainer}
+        initial="hidden"
+        whileInView="visible"
+        viewport={viewport.half}
+        className="hidden sm:block absolute bottom-16 lg:bottom-20 right-[18%] lg:right-[20%] z-10 text-left"
       >
         <motion.div variants={staggerItemBlur}>
-          <p className="text-sm sm:text-base text-muted-foreground">Mathematics in</p>
-          <p className="text-xl sm:text-2xl lg:text-3xl font-black tracking-tight text-[#a855f7]">motion.</p>
+          <p className="text-base text-muted-foreground">Mathematics in</p>
+          <p className="text-2xl lg:text-3xl font-black tracking-tight text-[#a855f7]">motion.</p>
         </motion.div>
-        <motion.div variants={staggerItemBlur} className="mt-6 sm:mt-8 lg:mt-10 ml-8 sm:ml-12 lg:ml-16">
-          <p className="text-sm sm:text-base text-muted-foreground">Equations →</p>
-          <p className="text-xl sm:text-2xl lg:text-3xl font-black tracking-tight text-foreground">geometry</p>
+        <motion.div variants={staggerItemBlur} className="mt-8 lg:mt-10 ml-12 lg:ml-16">
+          <p className="text-base text-muted-foreground">Equations →</p>
+          <p className="text-2xl lg:text-3xl font-black tracking-tight text-foreground">geometry</p>
         </motion.div>
-        <motion.div variants={staggerItemBlur} className="mt-6 sm:mt-8 lg:mt-10 ml-4 sm:ml-6 lg:ml-8">
-          <p className="text-sm sm:text-base text-muted-foreground">Abstractions →</p>
-          <p className="text-xl sm:text-2xl lg:text-3xl font-black tracking-tight text-foreground">intuition</p>
+        <motion.div variants={staggerItemBlur} className="mt-8 lg:mt-10 ml-6 lg:ml-8">
+          <p className="text-base text-muted-foreground">Abstractions →</p>
+          <p className="text-2xl lg:text-3xl font-black tracking-tight text-foreground">intuition</p>
         </motion.div>
       </motion.div>
     </section>

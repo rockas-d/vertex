@@ -8,12 +8,14 @@ interface Vertex {
 
 function generateVertices(): Vertex[] {
   const vertices: Vertex[] = [];
-  
+
   const addEvenPermutations = (x: number, y: number, z: number) => {
     const coords: [number, number, number][] = [
-      [x, y, z], [z, x, y], [y, z, x]
+      [x, y, z],
+      [z, x, y],
+      [y, z, x],
     ];
-    
+
     for (const [a, b, c] of coords) {
       for (const sx of [1, -1]) {
         for (const sy of [1, -1]) {
@@ -27,9 +29,11 @@ function generateVertices(): Vertex[] {
 
   const addEvenPermutationsWithZero = (x: number, y: number) => {
     const coords: [number, number, number][] = [
-      [x, 0, y], [y, x, 0], [0, y, x]
+      [x, 0, y],
+      [y, x, 0],
+      [0, y, x],
     ];
-    
+
     for (const [a, b, c] of coords) {
       for (const sx of [1, -1]) {
         for (const sz of [1, -1]) {
@@ -47,14 +51,14 @@ function generateVertices(): Vertex[] {
 
   const phi2 = PHI * PHI;
   const phi3 = PHI * PHI * PHI;
-  
+
   addEvenPermutations(1, 1, phi3);
   addEvenPermutations(phi2, PHI, 2 * PHI);
   addEvenPermutationsWithZero(2 + PHI, phi2);
 
   const seen = new Set<string>();
   const unique: Vertex[] = [];
-  
+
   for (const v of vertices) {
     const key = `${v.x.toFixed(4)},${v.y.toFixed(4)},${v.z.toFixed(4)}`;
     if (!seen.has(key)) {
@@ -67,25 +71,30 @@ function generateVertices(): Vertex[] {
 }
 
 function rotateVertex(v: Vertex, rx: number, ry: number): Vertex {
-  let { x, y, z } = v;
-  
+  const { x, y, z } = v;
+
   const cosY = Math.cos(ry);
   const sinY = Math.sin(ry);
   const x1 = x * cosY + z * sinY;
   const z1 = -x * sinY + z * cosY;
-  
+
   const cosX = Math.cos(rx);
   const sinX = Math.sin(rx);
   const y1 = y * cosX - z1 * sinX;
   const z2 = y * sinX + z1 * cosX;
-  
+
   return { x: x1, y: y1, z: z2 };
 }
 
-function projectVertex(v: Vertex, scale: number, offsetX: number, offsetY: number): { x: number; y: number } {
+function projectVertex(
+  v: Vertex,
+  scale: number,
+  offsetX: number,
+  offsetY: number,
+): { x: number; y: number } {
   return {
     x: v.x * scale + offsetX,
-    y: -v.y * scale + offsetY
+    y: -v.y * scale + offsetY,
   };
 }
 
@@ -93,29 +102,35 @@ function getEdges(vertices: Vertex[]): [number, number][] {
   const edges: [number, number][] = [];
   const edgeLength = 2.0;
   const tolerance = 0.1;
-  
+
   for (let i = 0; i < vertices.length; i++) {
     for (let j = i + 1; j < vertices.length; j++) {
       const dx = vertices[i].x - vertices[j].x;
       const dy = vertices[i].y - vertices[j].y;
       const dz = vertices[i].z - vertices[j].z;
       const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
-      
+
       if (Math.abs(dist - edgeLength) < tolerance) {
         edges.push([i, j]);
       }
     }
   }
-  
+
   return edges;
 }
 
 const VERTICES_3D = generateVertices();
 const EDGES = getEdges(VERTICES_3D);
 
-function getProjectedData(rotationX: number, rotationY: number, scale: number, cx: number, cy: number) {
-  const rotated = VERTICES_3D.map(v => rotateVertex(v, rotationX, rotationY));
-  const projected = rotated.map(v => projectVertex(v, scale, cx, cy));
+function getProjectedData(
+  rotationX: number,
+  rotationY: number,
+  scale: number,
+  cx: number,
+  cy: number,
+) {
+  const rotated = VERTICES_3D.map((v) => rotateVertex(v, rotationX, rotationY));
+  const projected = rotated.map((v) => projectVertex(v, scale, cx, cy));
   return { projected, rotated };
 }
 
@@ -126,11 +141,11 @@ interface LogoProps {
   className?: string;
 }
 
-export function Logo({ 
-  size = 32, 
+export function Logo({
+  size = 32,
   edgeColor = "#d4ff00",
   vertexColor = "#ffffff",
-  className = "" 
+  className = "",
 }: LogoProps) {
   const viewBox = 100;
   const cx = viewBox / 2;
@@ -138,9 +153,15 @@ export function Logo({
   const scale = 9;
   const rotationX = 0.5;
   const rotationY = 0.8;
-  
-  const { projected, rotated } = getProjectedData(rotationX, rotationY, scale, cx, cy);
-  
+
+  const { projected, rotated } = getProjectedData(
+    rotationX,
+    rotationY,
+    scale,
+    cx,
+    cy,
+  );
+
   return (
     <svg
       width={size}
@@ -185,11 +206,11 @@ export function Logo({
   );
 }
 
-export function LogoMark({ 
-  size = 24, 
+export function LogoMark({
+  size = 24,
   edgeColor = "#d4ff00",
   vertexColor = "#ffffff",
-  className = "" 
+  className = "",
 }: LogoProps) {
   const viewBox = 100;
   const cx = viewBox / 2;
@@ -197,9 +218,15 @@ export function LogoMark({
   const scale = 9;
   const rotationX = 0.5;
   const rotationY = 0.8;
-  
-  const { projected, rotated } = getProjectedData(rotationX, rotationY, scale, cx, cy);
-  
+
+  const { projected, rotated } = getProjectedData(
+    rotationX,
+    rotationY,
+    scale,
+    cx,
+    cy,
+  );
+
   return (
     <svg
       width={size}

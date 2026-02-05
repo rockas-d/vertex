@@ -215,7 +215,7 @@ export function TangentPlane({
     geom.setIndex(new THREE.BufferAttribute(data.indices, 1));
 
     return geom;
-  }, [showSurface, parser, surfaceResolution, equation]);
+  }, [showSurface, parser, surfaceResolution]);
 
   const planeGeometry = useMemo(() => {
     return new THREE.PlaneGeometry(planeSize, planeSize);
@@ -229,7 +229,6 @@ export function TangentPlane({
     const { normal } = tangentData;
     const quaternion = new THREE.Quaternion();
     
-    // Default plane normal is (0, 0, 1), we want to rotate to match tangent plane normal
     const defaultNormal = new THREE.Vector3(0, 0, 1);
     quaternion.setFromUnitVectors(defaultNormal, normal);
 
@@ -238,10 +237,14 @@ export function TangentPlane({
   }, [tangentData]);
 
   useEffect(() => {
+    const surfaceMesh = surfaceMeshRef.current;
+    const planeMesh = planeMeshRef.current;
+    const pointMesh = pointMeshRef.current;
+    
     return () => {
-      surfaceMeshRef.current?.geometry?.dispose();
-      planeMeshRef.current?.geometry?.dispose();
-      pointMeshRef.current?.geometry?.dispose();
+      surfaceMesh?.geometry?.dispose();
+      planeMesh?.geometry?.dispose();
+      pointMesh?.geometry?.dispose();
 
       const disposeMaterial = (mesh: THREE.Mesh | null) => {
         if (!mesh) return;
@@ -252,9 +255,9 @@ export function TangentPlane({
         }
       };
 
-      disposeMaterial(surfaceMeshRef.current);
-      disposeMaterial(planeMeshRef.current);
-      disposeMaterial(pointMeshRef.current);
+      disposeMaterial(surfaceMesh);
+      disposeMaterial(planeMesh);
+      disposeMaterial(pointMesh);
     };
   }, [surfaceGeometry]);
 

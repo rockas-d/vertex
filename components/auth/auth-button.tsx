@@ -28,17 +28,6 @@ export function AuthButton({ className }: AuthButtonProps) {
     }
   };
 
-  const handleSignOut = async () => {
-    setIsLoading(true);
-    try {
-      await supabase.auth.signOut();
-      window.location.href = "/";
-    } catch (error) {
-      console.error("Sign out error:", error);
-      setIsLoading(false);
-    }
-  };
-
   return (
     <div className={cn("flex items-center gap-2", className)}>
       <Button

@@ -28,6 +28,8 @@ export function useEquation(options: UseEquationOptions = {}): UseEquationReturn
     lastValidExpression: '',
   });
 
+  const variablesKey = variables.join(',');
+  
   useEffect(() => {
     const service = new EquationService(variables);
     service.setStateChangeCallback(setState);
@@ -41,7 +43,7 @@ export function useEquation(options: UseEquationOptions = {}): UseEquationReturn
       service.dispose();
       serviceRef.current = null;
     };
-  }, [variables.join(','), initialExpression]);
+  }, [variablesKey, initialExpression, variables]);
 
   const setExpression = useCallback((expression: string, immediate = false) => {
     serviceRef.current?.setExpression(expression, immediate);
@@ -51,7 +53,7 @@ export function useEquation(options: UseEquationOptions = {}): UseEquationReturn
     return serviceRef.current?.evaluate(scope) ?? NaN;
   }, []);
 
-  const isReady = serviceRef.current?.isReady() ?? false;
+  const isReady = state.isValid && !state.isCompiling;
 
   return {
     state,

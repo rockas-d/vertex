@@ -62,7 +62,6 @@ export function OnboardingModal() {
     nextStep,
     prevStep,
     skipOnboarding,
-    closeModal,
   } = useOnboarding();
 
   useEffect(() => {

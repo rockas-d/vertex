@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback, useSyncExternalStore } from "react";
 
 const STORAGE_KEY = "vertex-onboarding-completed";
 const TOTAL_STEPS = 5;
@@ -10,27 +10,32 @@ interface OnboardingState {
   completedAt: string | null;
 }
 
-export function useOnboarding() {
-  const [isOpen, setIsOpen] = useState(false);
-  const [currentStep, setCurrentStep] = useState(0);
-  const [isLoaded, setIsLoaded] = useState(false);
+function getStoredOnboardingState(): OnboardingState | null {
+  if (typeof window === "undefined") return null;
+  const stored = localStorage.getItem(STORAGE_KEY);
+  if (!stored) return null;
+  try {
+    return JSON.parse(stored) as OnboardingState;
+  } catch {
+    return null;
+  }
+}
 
-  useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) {
-      try {
-        const state: OnboardingState = JSON.parse(stored);
-        if (!state.completed) {
-          setIsOpen(true);
-        }
-      } catch {
-        setIsOpen(true);
-      }
-    } else {
-      setIsOpen(true);
-    }
-    setIsLoaded(true);
-  }, []);
+function subscribeToStorage(callback: () => void) {
+  window.addEventListener("storage", callback);
+  return () => window.removeEventListener("storage", callback);
+}
+
+export function useOnboarding() {
+  const storedState = useSyncExternalStore(
+    subscribeToStorage,
+    getStoredOnboardingState,
+    () => null
+  );
+  
+  const [isOpen, setIsOpen] = useState(() => !storedState?.completed);
+  const [currentStep, setCurrentStep] = useState(0);
+  const isLoaded = storedState !== undefined;
 
   const completeOnboarding = useCallback(() => {
     const state: OnboardingState = {

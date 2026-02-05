@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useMemo, useEffect, useCallback } from "react";
+import { useRef, useMemo, useEffect, useCallback, useState } from "react";
 import * as THREE from "three";
 import { SecureEquationParser } from "@/lib/math/parser";
 import { LIMITS } from "@/lib/constants";
@@ -140,7 +140,7 @@ export function ParametricSurface({
   onError,
 }: ParametricSurfaceProps) {
   const meshRef = useRef<THREE.Mesh>(null);
-  const lastValidGeometryRef = useRef<SurfaceGeometryData | null>(null);
+  const [lastValidGeometry, setLastValidGeometry] = useState<SurfaceGeometryData | null>(null);
 
   const parser = useMemo(() => {
     return new SecureEquationParser(["u", "v"]);
@@ -153,23 +153,23 @@ export function ParametricSurface({
     [onError]
   );
 
-  const geometryData = useMemo(() => {
+  const computedGeometry = useMemo(() => {
     const isValid = parser.setExpression(equation);
 
     if (!isValid) {
       const errorMessage = parser.getLastError() || "Invalid equation";
       reportError(new Error(errorMessage));
-      return lastValidGeometryRef.current;
+      return null;
     }
 
-    const data = generateSurfaceGeometry(parser, uRange, vRange, resolution);
-
-    if (data) {
-      lastValidGeometryRef.current = data;
-    }
-
-    return data;
+    return generateSurfaceGeometry(parser, uRange, vRange, resolution);
   }, [equation, uRange, vRange, resolution, parser, reportError]);
+
+  const geometryData = computedGeometry || lastValidGeometry;
+  
+  if (computedGeometry && computedGeometry !== lastValidGeometry) {
+    setLastValidGeometry(computedGeometry);
+  }
 
   const geometry = useMemo(() => {
     if (!geometryData) {
@@ -191,13 +191,14 @@ export function ParametricSurface({
   }, [geometryData]);
 
   useEffect(() => {
+    const mesh = meshRef.current;
     return () => {
-      if (meshRef.current) {
-        meshRef.current.geometry?.dispose();
-        if (Array.isArray(meshRef.current.material)) {
-          meshRef.current.material.forEach((mat) => mat.dispose());
+      if (mesh) {
+        mesh.geometry?.dispose();
+        if (Array.isArray(mesh.material)) {
+          mesh.material.forEach((mat) => mat.dispose());
         } else {
-          meshRef.current.material?.dispose();
+          mesh.material?.dispose();
         }
       }
     };

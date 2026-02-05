@@ -58,8 +58,8 @@ function ShowcaseIntro() {
                 whileInView={{ opacity: 1, x: 0, filter: "blur(0px)" }}
                 viewport={viewport.half}
                 transition={{
-                  duration: 0.5,
-                  delay: 0.35 + i * 0.1,
+                  duration: 0.35,
+                  delay: 0.2 + i * 0.07,
                   ease: ease.premium,
                 }}
                 className="flex items-center gap-4 sm:gap-6"
@@ -70,8 +70,8 @@ function ShowcaseIntro() {
                     whileInView={{ opacity: 1, scale: 1 }}
                     viewport={viewport.half}
                     transition={{
-                      duration: 0.3,
-                      delay: 0.4 + i * 0.1,
+                      duration: 0.2,
+                      delay: 0.25 + i * 0.07,
                       ease: ease.snappy,
                     }}
                     className="text-[#ff00d4]/50 text-lg"
@@ -101,8 +101,8 @@ function LorenzSection() {
       y: 80,
       filter: "blur(20px)",
       transition: {
-        duration: 0.6,
-        delay: (chaosChars.length - 1 - i) * 0.08,
+        duration: 0.4,
+        delay: (chaosChars.length - 1 - i) * 0.05,
         ease: ease.premium,
       },
     }),
@@ -111,8 +111,8 @@ function LorenzSection() {
       y: 0,
       filter: "blur(0px)",
       transition: {
-        duration: 0.6,
-        delay: i * 0.06,
+        duration: 0.4,
+        delay: i * 0.04,
         ease: ease.expo,
       },
     }),
@@ -149,7 +149,7 @@ function LorenzSection() {
                 initial={{ opacity: 0, y: 20, filter: "blur(8px)" }}
                 whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                 viewport={viewport.half}
-                transition={{ duration: 0.5, delay: 0.5, ease: ease.premium }}
+                transition={{ duration: 0.35, delay: 0.3, ease: ease.premium }}
                 className="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight"
               >
                 Lorenz System
@@ -158,7 +158,7 @@ function LorenzSection() {
                 initial={{ opacity: 0, y: 15, filter: "blur(8px)" }}
                 whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                 viewport={viewport.half}
-                transition={{ duration: 0.5, delay: 0.65, ease: ease.premium }}
+                transition={{ duration: 0.35, delay: 0.4, ease: ease.premium }}
                 className="font-mono text-xs sm:text-sm text-[#ff6b6b] mt-1 sm:mt-2"
               >
                 dx/dt = σ(y − x)
@@ -180,8 +180,8 @@ function MobiusSection() {
       y: 80,
       filter: "blur(20px)",
       transition: {
-        duration: 0.6,
-        delay: (twistChars.length - 1 - i) * 0.08,
+        duration: 0.4,
+        delay: (twistChars.length - 1 - i) * 0.05,
         ease: ease.premium,
       },
     }),
@@ -190,8 +190,8 @@ function MobiusSection() {
       y: 0,
       filter: "blur(0px)",
       transition: {
-        duration: 0.6,
-        delay: i * 0.06,
+        duration: 0.4,
+        delay: i * 0.04,
         ease: ease.expo,
       },
     }),
@@ -227,7 +227,7 @@ function MobiusSection() {
                 initial={{ opacity: 0, y: 20, filter: "blur(8px)" }}
                 whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                 viewport={viewport.half}
-                transition={{ duration: 0.5, delay: 0.5, ease: ease.premium }}
+                transition={{ duration: 0.35, delay: 0.3, ease: ease.premium }}
                 className="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight"
               >
                 Möbius Strip
@@ -236,7 +236,7 @@ function MobiusSection() {
                 initial={{ opacity: 0, y: 15, filter: "blur(8px)" }}
                 whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                 viewport={viewport.half}
-                transition={{ duration: 0.5, delay: 0.65, ease: ease.premium }}
+                transition={{ duration: 0.35, delay: 0.4, ease: ease.premium }}
                 className="font-mono text-xs sm:text-sm text-[#00d4ff] mt-1 sm:mt-2"
               >
                 One side · One edge
@@ -258,8 +258,8 @@ function SaddleSection() {
       y: 80,
       filter: "blur(20px)",
       transition: {
-        duration: 0.6,
-        delay: (curveChars.length - 1 - i) * 0.08,
+        duration: 0.4,
+        delay: (curveChars.length - 1 - i) * 0.05,
         ease: ease.premium,
       },
     }),
@@ -268,8 +268,8 @@ function SaddleSection() {
       y: 0,
       filter: "blur(0px)",
       transition: {
-        duration: 0.6,
-        delay: i * 0.06,
+        duration: 0.4,
+        delay: i * 0.04,
         ease: ease.expo,
       },
     }),
@@ -306,7 +306,7 @@ function SaddleSection() {
                 initial={{ opacity: 0, y: 20, filter: "blur(8px)" }}
                 whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                 viewport={viewport.half}
-                transition={{ duration: 0.5, delay: 0.5, ease: ease.premium }}
+                transition={{ duration: 0.35, delay: 0.3, ease: ease.premium }}
                 className="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight"
               >
                 Saddle Surface
@@ -315,7 +315,7 @@ function SaddleSection() {
                 initial={{ opacity: 0, y: 15, filter: "blur(8px)" }}
                 whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                 viewport={viewport.half}
-                transition={{ duration: 0.5, delay: 0.65, ease: ease.premium }}
+                transition={{ duration: 0.35, delay: 0.4, ease: ease.premium }}
                 className="font-mono text-xs sm:text-sm text-[#ffcc00] mt-1 sm:mt-2"
               >
                 z = x² − y²
@@ -337,8 +337,8 @@ function RotationSection() {
       y: 80,
       filter: "blur(20px)",
       transition: {
-        duration: 0.6,
-        delay: (spinChars.length - 1 - i) * 0.08,
+        duration: 0.4,
+        delay: (spinChars.length - 1 - i) * 0.05,
         ease: ease.premium,
       },
     }),
@@ -347,8 +347,8 @@ function RotationSection() {
       y: 0,
       filter: "blur(0px)",
       transition: {
-        duration: 0.6,
-        delay: i * 0.06,
+        duration: 0.4,
+        delay: i * 0.04,
         ease: ease.expo,
       },
     }),
@@ -384,7 +384,7 @@ function RotationSection() {
                 initial={{ opacity: 0, y: 20, filter: "blur(8px)" }}
                 whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                 viewport={viewport.half}
-                transition={{ duration: 0.5, delay: 0.5, ease: ease.premium }}
+                transition={{ duration: 0.35, delay: 0.3, ease: ease.premium }}
                 className="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight"
               >
                 Rotation Matrix
@@ -393,7 +393,7 @@ function RotationSection() {
                 initial={{ opacity: 0, y: 15, filter: "blur(8px)" }}
                 whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                 viewport={viewport.half}
-                transition={{ duration: 0.5, delay: 0.65, ease: ease.premium }}
+                transition={{ duration: 0.35, delay: 0.4, ease: ease.premium }}
                 className="font-mono text-xs sm:text-sm text-[#ff6b6b] mt-1 sm:mt-2"
               >
                 det(R) = 1 · Area preserved
@@ -404,7 +404,7 @@ function RotationSection() {
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={viewport.half}
-            transition={{ duration: 0.5, delay: 0.8, ease: ease.premium }}
+            transition={{ duration: 0.35, delay: 0.5, ease: ease.premium }}
             className="mt-8"
           >
             <Link

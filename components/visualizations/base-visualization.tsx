@@ -57,6 +57,7 @@ export function AutoRotateController({
 }) {
   useFrame((state) => {
     if (target.current) {
+      /* eslint-disable-next-line react-hooks/immutability -- R3F pattern: ref mutation in useFrame */
       target.current.rotation.y = state.clock.elapsedTime * speed;
     }
   });

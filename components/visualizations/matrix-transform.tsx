@@ -204,6 +204,7 @@ export function MatrixTransform({
     [axisColors]
   );
 
+  const [prevMatrix, setPrevMatrix] = useState(matrix);
   const [animState, setAnimState] = useState<AnimationState>({
     progress: 1,
     startTime: null,
@@ -211,18 +212,17 @@ export function MatrixTransform({
     currentMatrix: matrix,
   });
 
-  useEffect(() => {
-    const matrixChanged =
-      JSON.stringify(matrix) !== JSON.stringify(animState.currentMatrix);
-
-    if (matrixChanged && animated) {
-      setAnimState((prev) => ({
+  const matrixChanged = JSON.stringify(matrix) !== JSON.stringify(prevMatrix);
+  if (matrixChanged) {
+    setPrevMatrix(matrix);
+    if (animated) {
+      setAnimState({
         progress: 0,
         startTime: null,
-        previousMatrix: prev.currentMatrix,
+        previousMatrix: prevMatrix,
         currentMatrix: matrix,
-      }));
-    } else if (!animated) {
+      });
+    } else {
       setAnimState({
         progress: 1,
         startTime: null,
@@ -230,7 +230,7 @@ export function MatrixTransform({
         currentMatrix: matrix,
       });
     }
-  }, [matrix, animated]);
+  }
 
   useFrame((state) => {
     if (animState.progress < 1 && animated) {
@@ -331,9 +331,10 @@ export function MatrixTransform({
   }, [gridPoints, animState, showGrid, animated]);
 
   useEffect(() => {
+    const group = groupRef.current;
     return () => {
-      if (groupRef.current) {
-        groupRef.current.traverse((object) => {
+      if (group) {
+        group.traverse((object) => {
           if (object instanceof THREE.Mesh) {
             object.geometry?.dispose();
             if (Array.isArray(object.material)) {

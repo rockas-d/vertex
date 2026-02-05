@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Component, useEffect, useState } from "react";
+import React, { Component, useSyncExternalStore } from "react";
 import { Canvas } from "@react-three/fiber";
 import { WebGLFallback } from "./webgl-fallback";
 import {
@@ -99,23 +99,14 @@ export function VisualizationCanvas({
   enableZoom = true,
   enablePan = true,
 }: VisualizationCanvasProps) {
-  const [hasWebGL, setHasWebGL] = useState<boolean | null>(null);
+  const hasWebGL = useSyncExternalStore(
+    () => () => {},
+    checkWebGLSupport,
+    () => true
+  );
 
-  useEffect(() => {
-    setHasWebGL(checkWebGLSupport());
-  }, []);
-
-  if (hasWebGL === null) {
-    return (
-      <div
-        className={cn(
-          "flex items-center justify-center bg-background",
-          className
-        )}
-      >
-        <div className="text-muted-foreground">Loading...</div>
-      </div>
-    );
+  if (!hasWebGL) {
+    return <WebGLFallback className={className} />;
   }
 
   if (!hasWebGL) {
