@@ -12,7 +12,7 @@ const footerLinks = [
   { href: "/docs", label: "Docs" },
 ];
 
-const HIDDEN_ON_PATHS = ["/playground"];
+const HIDDEN_ON_PATHS = ["/playground", "/login"];
 
 interface FooterProps {
   className?: string;
