@@ -49,12 +49,21 @@ function FeaturesIntro() {
         viewport={viewport.half}
         className="sm:hidden absolute bottom-16 left-0 right-0 z-10 flex justify-center"
       >
-        <motion.div variants={staggerItemBlur} className="flex items-center gap-3 text-center">
-          <span className="text-lg font-black tracking-tight text-[#a855f7]">motion</span>
+        <motion.div
+          variants={staggerItemBlur}
+          className="flex items-center gap-3 text-center"
+        >
+          <span className="text-lg font-black tracking-tight text-[#a855f7]">
+            motion
+          </span>
           <span className="text-[#a855f7]/50">·</span>
-          <span className="text-lg font-black tracking-tight text-foreground">geometry</span>
+          <span className="text-lg font-black tracking-tight text-foreground">
+            geometry
+          </span>
           <span className="text-[#a855f7]/50">·</span>
-          <span className="text-lg font-black tracking-tight text-foreground">intuition</span>
+          <span className="text-lg font-black tracking-tight text-foreground">
+            intuition
+          </span>
         </motion.div>
       </motion.div>
       <motion.div
@@ -66,15 +75,27 @@ function FeaturesIntro() {
       >
         <motion.div variants={staggerItemBlur}>
           <p className="text-base text-muted-foreground">Mathematics in</p>
-          <p className="text-2xl lg:text-3xl font-black tracking-tight text-[#a855f7]">motion.</p>
+          <p className="text-2xl lg:text-3xl font-black tracking-tight text-[#a855f7]">
+            motion.
+          </p>
         </motion.div>
-        <motion.div variants={staggerItemBlur} className="mt-8 lg:mt-10 ml-12 lg:ml-16">
+        <motion.div
+          variants={staggerItemBlur}
+          className="mt-8 lg:mt-10 ml-12 lg:ml-16"
+        >
           <p className="text-base text-muted-foreground">Equations →</p>
-          <p className="text-2xl lg:text-3xl font-black tracking-tight text-foreground">geometry</p>
+          <p className="text-2xl lg:text-3xl font-black tracking-tight text-foreground">
+            geometry
+          </p>
         </motion.div>
-        <motion.div variants={staggerItemBlur} className="mt-8 lg:mt-10 ml-6 lg:ml-8">
+        <motion.div
+          variants={staggerItemBlur}
+          className="mt-8 lg:mt-10 ml-6 lg:ml-8"
+        >
           <p className="text-base text-muted-foreground">Abstractions →</p>
-          <p className="text-2xl lg:text-3xl font-black tracking-tight text-foreground">intuition</p>
+          <p className="text-2xl lg:text-3xl font-black tracking-tight text-foreground">
+            intuition
+          </p>
         </motion.div>
       </motion.div>
     </section>
@@ -108,7 +129,8 @@ function ParametricSection() {
             variants={staggerItemBlur}
             className="text-base sm:text-xl lg:text-2xl text-muted-foreground max-w-sm sm:max-w-md"
           >
-            Parametric surfaces. Two parameters, three dimensions, infinite forms.
+            Parametric surfaces. Two parameters, three dimensions, infinite
+            forms.
           </motion.p>
         </motion.div>
       </div>
@@ -180,7 +202,11 @@ function AttractorSection() {
                 initial={{ opacity: 0, x: 20 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={viewport.half}
-                transition={{ duration: 0.5, delay: i * 0.1, ease: ease.premium }}
+                transition={{
+                  duration: 0.5,
+                  delay: i * 0.1,
+                  ease: ease.premium,
+                }}
                 className={`font-mono text-lg sm:text-2xl lg:text-4xl ${
                   param.accent ? "text-[#ff00d4]" : "text-muted-foreground"
                 }`}
@@ -247,7 +273,7 @@ function CalculusSection() {
               </motion.h2>
               <motion.p
                 variants={staggerItemBlur}
-                className="text-sm sm:text-base text-muted-foreground mt-1 sm:mt-2 max-w-[200px] sm:max-w-xs"
+                className="text-sm sm:text-base text-muted-foreground mt-1 sm:mt-2 max-w-50 sm:max-w-xs"
               >
                 Tangent planes. Gradient vectors. Derivatives alive.
               </motion.p>

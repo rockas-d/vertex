@@ -55,7 +55,7 @@ export function Footer({ className }: FooterProps) {
             <Link href="/">
               <Logo3D size={100} />
             </Link>
-            <div className="flex flex-col justify-center h-[100px] relative">
+            <div className="flex flex-col justify-center h-25 relative">
               <span className="mono text-xs text-muted-foreground">
                 Mathematics, visualized
               </span>

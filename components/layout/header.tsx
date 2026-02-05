@@ -56,7 +56,10 @@ export function Header() {
         )}
       >
         <div className="container-full flex items-center justify-between h-16">
-          <Link href="/" className="flex items-center gap-2 font-bold text-lg tracking-tight">
+          <Link
+            href="/"
+            className="flex items-center gap-2 font-bold text-lg tracking-tight"
+          >
             <Logo3D size={32} />
             VERTEX
           </Link>
@@ -107,7 +110,7 @@ export function Header() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
-            className="fixed inset-0 z-[100] bg-background"
+            className="fixed inset-0 z-100 bg-background"
           >
             <div className="container-full py-6 flex justify-between items-center">
               <Link
