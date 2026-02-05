@@ -405,15 +405,20 @@ export default function PlaygroundPage() {
       <Header />
       <main className="h-screen overflow-hidden">
         <div className="h-full flex flex-col lg:flex-row">
-          <div className="w-full lg:w-96 border-b lg:border-b-0 lg:border-r border-border bg-background flex flex-col order-2 lg:order-1">
-            <div className="h-16 pt-4 flex items-center px-4 border-b border-border">
+          <div className="w-full lg:w-96 min-h-0 overflow-y-auto lg:overflow-visible border-b lg:border-b-0 lg:border-r border-border bg-background flex flex-col order-2 lg:order-1">
+            <div className="h-16 pt-4 flex items-center justify-between px-4 border-b border-border shrink-0">
               <Link href="/" className="flex items-center gap-3">
                 <Logo3D size={28} />
                 <span className="text-lg font-black tracking-tight">VERTEX</span>
               </Link>
+              <div className="lg:hidden">
+                <ModeSelector mode={mode} onModeChange={handleModeChange} compact />
+              </div>
             </div>
 
-            <ModeSelector mode={mode} onModeChange={handleModeChange} />
+            <div className="hidden lg:block shrink-0">
+              <ModeSelector mode={mode} onModeChange={handleModeChange} />
+            </div>
 
             {mode === "surface" && (
               <SurfacePanel
@@ -462,6 +467,8 @@ export default function PlaygroundPage() {
               showError={showExampleError}
               message={saveMessage}
               onSaveClick={handleSaveClick}
+              showTangentPlane={mode === "surface" ? showTangentPlane : undefined}
+              onToggleTangentPlane={mode === "surface" ? () => setShowTangentPlane(!showTangentPlane) : undefined}
             />
           </div>
 

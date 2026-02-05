@@ -1,6 +1,6 @@
 "use client";
 
-import { Save, Loader2, Globe, Lock } from "lucide-react";
+import { Save, Loader2, Globe, Lock, Plane } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -26,6 +26,8 @@ interface SaveSectionProps {
   showError: boolean;
   message: string | null;
   onSaveClick: () => void;
+  showTangentPlane?: boolean;
+  onToggleTangentPlane?: () => void;
 }
 
 export function SaveSection({
@@ -34,27 +36,45 @@ export function SaveSection({
   showError,
   message,
   onSaveClick,
+  showTangentPlane,
+  onToggleTangentPlane,
 }: SaveSectionProps) {
   return (
-    <div className="p-4 border-t border-border mt-auto">
-      <Button
-        onClick={onSaveClick}
-        disabled={isSaving || !isValid}
-        variant={showError ? "destructive" : "default"}
-        className={cn("w-full transition-all", showError && "animate-pulse")}
-      >
-        {isSaving ? (
-          <>
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            Saving...
-          </>
-        ) : (
-          <>
-            <Save className="mr-2 h-4 w-4" />
-            Save Visualization
-          </>
+    <div className="p-4 border-t border-border mt-auto shrink-0">
+      <div className="flex gap-2">
+        {onToggleTangentPlane && (
+          <Button
+            variant="outline"
+            onClick={onToggleTangentPlane}
+            className={cn(
+              "lg:hidden border border-border",
+              showTangentPlane && "bg-primary/10 text-primary border-primary",
+            )}
+          >
+            <Plane className="h-4 w-4 mr-2" />
+            Tangent
+          </Button>
         )}
-      </Button>
+        <Button
+          onClick={onSaveClick}
+          disabled={isSaving || !isValid}
+          variant={showError ? "destructive" : "default"}
+          className={cn("flex-1 transition-all", showError && "animate-pulse")}
+        >
+          {isSaving ? (
+            <>
+              <Loader2 className="h-4 w-4 lg:mr-2 animate-spin" />
+              <span className="hidden lg:inline">Saving...</span>
+            </>
+          ) : (
+            <>
+              <Save className="h-4 w-4 lg:mr-2" />
+              <span className="lg:hidden">Save</span>
+              <span className="hidden lg:inline">Save Visualization</span>
+            </>
+          )}
+        </Button>
+      </div>
       {message && (
         <p className="text-xs text-center mt-2 text-muted-foreground">
           {message}

@@ -2,7 +2,7 @@
 
 export function ControlsPanel() {
   return (
-    <div className="p-4 pt-6 border-t border-border">
+    <div className="hidden lg:block p-4 pt-6 border-t border-border">
       <h2 className="text-xs uppercase tracking-widest text-muted-foreground mb-3 text-center">
         Controls
       </h2>

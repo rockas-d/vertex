@@ -33,8 +33,8 @@ export function SurfacePanel({
   onExampleClick,
 }: SurfacePanelProps) {
   return (
-    <>
-      <div className="flex-1 overflow-y-auto p-4 space-y-3">
+    <div className="flex-1 min-h-0 flex flex-col">
+      <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-3">
         {equations.map((eq, index) => (
           <div key={eq.id} className="relative flex gap-2 items-start">
             <div
@@ -79,11 +79,16 @@ export function SurfacePanel({
         )}
       </div>
 
-      <div className="p-4 border-t border-border space-y-3">
+      <div
+        className={cn(
+          "p-4 border-t border-border space-y-3",
+          !showTangentPlane && "hidden lg:block",
+        )}
+      >
         <button
           onClick={onToggleTangentPlane}
           className={cn(
-            "w-full flex items-center justify-center gap-2 py-2 text-sm rounded-md transition-colors border",
+            "hidden lg:flex w-full items-center justify-center gap-2 py-2 text-sm rounded-md transition-colors border",
             showTangentPlane
               ? "bg-primary/10 text-primary border-primary"
               : "text-muted-foreground hover:text-foreground border-border hover:border-foreground/20",
@@ -131,7 +136,7 @@ export function SurfacePanel({
         )}
       </div>
 
-      <div className="p-4 border-t border-border">
+      <div className="hidden lg:block p-4 border-t border-border">
         <h2 className="text-xs uppercase tracking-widest text-muted-foreground mb-3 text-center">
           Examples
         </h2>
@@ -152,6 +157,6 @@ export function SurfacePanel({
           ))}
         </div>
       </div>
-    </>
+    </div>
   );
 }
