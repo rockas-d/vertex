@@ -18,10 +18,7 @@ interface FooterProps {
 export function Footer({ className }: FooterProps) {
   return (
     <footer
-      className={cn(
-        "relative z-20 border-t border-border bg-background",
-        className,
-      )}
+      className={cn("relative border-t border-border bg-background", className)}
     >
       <div className="container-full py-8">
         <div className="md:hidden flex justify-between">
