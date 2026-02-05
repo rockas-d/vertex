@@ -9,19 +9,37 @@ import {
 } from "./base-visualization";
 import { cn } from "@/lib/utils";
 
+// WebGL support check with caching for stable references
+let cachedWebGLSupport: boolean | null = null;
+
 function checkWebGLSupport(): boolean {
   if (typeof window === "undefined") return true;
 
+  // Return cached result if available (value never changes after first check)
+  if (cachedWebGLSupport !== null) return cachedWebGLSupport;
+
   try {
     const canvas = document.createElement("canvas");
-    return (
+    cachedWebGLSupport =
       !!window.WebGLRenderingContext &&
       (canvas.getContext("webgl") !== null ||
-        canvas.getContext("webgl2") !== null)
-    );
+        canvas.getContext("webgl2") !== null);
   } catch {
-    return false;
+    cachedWebGLSupport = false;
   }
+
+  return cachedWebGLSupport;
+}
+
+// Stable subscribe function defined outside component (React docs best practice)
+// For static values that never change, no-op subscribe is correct
+function subscribeToWebGL(): () => void {
+  return () => {};
+}
+
+// Server-side snapshot - assume WebGL support during SSR
+function getServerSnapshot(): boolean {
+  return true;
 }
 
 interface ErrorBoundaryProps {
@@ -83,6 +101,7 @@ export interface VisualizationCanvasProps extends BaseVisualizationProps {
   cameraFov?: number;
   onError?: (error: Error) => void;
   errorFallback?: React.ReactNode;
+  enableRotate?: boolean;
 }
 
 export function VisualizationCanvas({
@@ -98,23 +117,16 @@ export function VisualizationCanvas({
   autoRotateSpeed = 0.5,
   enableZoom = true,
   enablePan = true,
+  enableRotate = true,
 }: VisualizationCanvasProps) {
   const hasWebGL = useSyncExternalStore(
-    () => () => {},
+    subscribeToWebGL,
     checkWebGLSupport,
-    () => true
+    getServerSnapshot
   );
 
   if (!hasWebGL) {
     return <WebGLFallback className={className} />;
-  }
-
-  if (!hasWebGL) {
-    return (
-      <div className={cn("bg-background", className)}>
-        <WebGLFallback />
-      </div>
-    );
   }
 
   return (
@@ -133,6 +145,7 @@ export function VisualizationCanvas({
           autoRotateSpeed={autoRotateSpeed}
           enableZoom={enableZoom}
           enablePan={enablePan}
+          enableRotate={enableRotate}
         >
           {children}
         </BaseVisualization>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useMemo, useEffect, useCallback, useState } from "react";
+import { useRef, useMemo, useEffect, useCallback } from "react";
 import * as THREE from "three";
 import { SecureEquationParser } from "@/lib/math/parser";
 import { LIMITS } from "@/lib/constants";
@@ -61,13 +61,18 @@ function generateSurfaceGeometry(
   const positions = new Float32Array(vertexCount * 3);
   const normals = new Float32Array(vertexCount * 3);
 
+  const detectedVars = parser.getDetectedVariables();
+  const var1 = detectedVars[0] || 'x';
+  const var2 = detectedVars[1] || 'y';
+
   const vertices: THREE.Vector3[] = [];
   for (let i = 0; i < rows; i++) {
     for (let j = 0; j < cols; j++) {
       const u = uMin + j * uStep;
       const v = vMin + i * vStep;
 
-      let z = parser.evaluate({ u, v });
+      const scope: Record<string, number> = { [var1]: u, [var2]: v };
+      let z = parser.evaluate(scope);
 
       if (!Number.isFinite(z)) {
         z = 0;
@@ -140,10 +145,9 @@ export function ParametricSurface({
   onError,
 }: ParametricSurfaceProps) {
   const meshRef = useRef<THREE.Mesh>(null);
-  const [lastValidGeometry, setLastValidGeometry] = useState<SurfaceGeometryData | null>(null);
 
   const parser = useMemo(() => {
-    return new SecureEquationParser(["u", "v"]);
+    return new SecureEquationParser();
   }, []);
 
   const reportError = useCallback(
@@ -157,19 +161,17 @@ export function ParametricSurface({
     const isValid = parser.setExpression(equation);
 
     if (!isValid) {
-      const errorMessage = parser.getLastError() || "Invalid equation";
-      reportError(new Error(errorMessage));
+      const errorMessage = parser.getLastError();
+      if (errorMessage) {
+        reportError(new Error(errorMessage));
+      }
       return null;
     }
 
     return generateSurfaceGeometry(parser, uRange, vRange, resolution);
   }, [equation, uRange, vRange, resolution, parser, reportError]);
 
-  const geometryData = computedGeometry || lastValidGeometry;
-  
-  if (computedGeometry && computedGeometry !== lastValidGeometry) {
-    setLastValidGeometry(computedGeometry);
-  }
+  const geometryData = computedGeometry;
 
   const geometry = useMemo(() => {
     if (!geometryData) {

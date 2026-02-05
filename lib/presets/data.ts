@@ -77,7 +77,7 @@ export const PRESETS: Preset[] = [
     description: "A hyperbolic paraboloid - curves up in one direction, down in another",
     category: "calculus",
     visualizationType: "parametric-surface",
-    equation: "x*x - y*y",
+    equation: "f(x, y) = x^2 - y^2",
     parameters: [
       { name: "scale", value: 1, min: 0.1, max: 3, step: 0.1 },
     ],
@@ -89,7 +89,7 @@ export const PRESETS: Preset[] = [
     description: "A parabolic bowl shape - z = x² + y²",
     category: "calculus",
     visualizationType: "parametric-surface",
-    equation: "x*x + y*y",
+    equation: "f(x, y) = x^2 + y^2",
     parameters: [
       { name: "scale", value: 1, min: 0.1, max: 3, step: 0.1 },
     ],
@@ -101,7 +101,7 @@ export const PRESETS: Preset[] = [
     description: "Sinusoidal waves in two dimensions",
     category: "calculus",
     visualizationType: "parametric-surface",
-    equation: "sin(x) * cos(y)",
+    equation: "f(x, y) = sin(x) * cos(y)",
     parameters: [
       { name: "frequency", value: 1, min: 0.5, max: 4, step: 0.1 },
     ],
@@ -113,7 +113,7 @@ export const PRESETS: Preset[] = [
     description: "Circular ripples emanating from the origin",
     category: "calculus",
     visualizationType: "parametric-surface",
-    equation: "sin(sqrt(x*x + y*y) * 3) / (sqrt(x*x + y*y) + 0.1)",
+    equation: "f(x, y) = sin(sqrt(x^2 + y^2) * 3) / (sqrt(x^2 + y^2) + 0.1)",
     parameters: [
       { name: "frequency", value: 3, min: 1, max: 10, step: 0.5 },
     ],
@@ -125,7 +125,7 @@ export const PRESETS: Preset[] = [
     description: "A 3D Gaussian bell curve",
     category: "calculus",
     visualizationType: "parametric-surface",
-    equation: "exp(-(x*x + y*y))",
+    equation: "f(x, y) = exp(-(x^2 + y^2))",
     parameters: [
       { name: "sigma", value: 1, min: 0.1, max: 3, step: 0.1 },
     ],
@@ -179,7 +179,7 @@ export const PRESETS: Preset[] = [
     description: "A donut-shaped surface",
     category: "artistic",
     visualizationType: "parametric-surface",
-    equation: "(2 + cos(y)) * cos(x)",
+    equation: "f(x, y) = (2 + cos(y)) * cos(x)",
     parameters: [
       { name: "majorRadius", value: 2, min: 1, max: 4, step: 0.1 },
       { name: "minorRadius", value: 1, min: 0.1, max: 2, step: 0.1 },
@@ -192,7 +192,7 @@ export const PRESETS: Preset[] = [
     description: "A surface with only one side and one edge",
     category: "artistic",
     visualizationType: "parametric-surface",
-    equation: "(1 + y/4 * cos(x/2)) * cos(x)",
+    equation: "f(x, y) = (1 + y/4 * cos(x/2)) * cos(x)",
     parameters: [
       { name: "width", value: 1, min: 0.1, max: 2, step: 0.1 },
     ],

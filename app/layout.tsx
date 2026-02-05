@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { AuthProvider } from "@/components/auth";
 import { Footer } from "@/components/layout";
 import { SmoothScrollProvider } from "@/lib/providers/smooth-scroll";
+import { LogoColorProvider } from "@/lib/providers/logo-color";
 import "lenis/dist/lenis.css";
 import "./globals.css";
 
@@ -59,10 +60,12 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <AuthProvider>
-          <SmoothScrollProvider>
-            {children}
-            <Footer />
-          </SmoothScrollProvider>
+          <LogoColorProvider>
+            <SmoothScrollProvider>
+              {children}
+              <Footer />
+            </SmoothScrollProvider>
+          </LogoColorProvider>
         </AuthProvider>
       </body>
     </html>

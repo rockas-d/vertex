@@ -31,8 +31,23 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
+  const vizData = data || [];
+  
+  const userIds = [...new Set(vizData.map(v => v.user_id))];
+  const { data: profilesData } = await supabase
+    .from("profiles")
+    .select("id, username")
+    .in("id", userIds);
+
+  const profilesMap = new Map(profilesData?.map(p => [p.id, p]) || []);
+
+  const enrichedData = vizData.map(viz => ({
+    ...viz,
+    profiles: profilesMap.get(viz.user_id) || null,
+  }));
+
   return NextResponse.json({
-    data: data || [],
+    data: enrichedData,
     pagination: {
       page,
       limit,

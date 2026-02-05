@@ -3,12 +3,22 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Menu, X } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { Menu, X, User, Settings, LogOut } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { Button } from "@/components/ui/button";
-import { useAuth, SignOutButton } from "@/components/auth";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useAuth } from "@/components/auth";
+import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import { Logo3D } from "@/components/ui/logo-3d";
+import { useLogoColor } from "@/lib/providers/logo-color";
 
 const navItems = [
   { href: "/", label: "Home" },
@@ -21,7 +31,21 @@ const navItems = [
 export function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { user, isLoading } = useAuth();
+  const { user, profile, isLoading } = useAuth();
+  const pathname = usePathname();
+  const router = useRouter();
+  const supabase = createClient();
+  const isLandingPage = pathname === "/";
+  const isPlaygroundPage = pathname?.startsWith("/playground");
+  const { color: logoColor } = useLogoColor();
+
+  const handleSignOut = async () => {
+    await supabase.auth.signOut();
+    router.push("/");
+  };
+
+  const avatarUrl = profile?.avatar_url || user?.user_metadata?.avatar_url || user?.user_metadata?.picture;
+  const displayName = profile?.username || user?.user_metadata?.full_name || user?.user_metadata?.name || user?.email?.split("@")[0];
 
   useEffect(() => {
     const handleScroll = () => {
@@ -56,34 +80,59 @@ export function Header() {
         )}
       >
         <div className="container-full flex items-center justify-between h-16">
-          <Link
-            href="/"
-            className="flex items-center gap-2 font-bold text-lg tracking-tight"
-          >
-            <Logo3D size={32} syncWithScroll />
-            VERTEX
-          </Link>
+          {!isPlaygroundPage && (
+            <Link
+              href="/"
+              className="flex items-center gap-2 font-bold text-lg tracking-tight"
+            >
+              <Logo3D size={32} syncWithScroll={isLandingPage && !isMenuOpen} overrideColor={!isLandingPage ? logoColor : null} />
+              VERTEX
+            </Link>
+          )}
+          {isPlaygroundPage && <div />}
 
           <div className="flex items-center gap-3">
             {isLoading ? (
               <span className="text-xs text-muted-foreground">...</span>
             ) : user ? (
-              <div className="flex items-center gap-3">
-                {user.user_metadata?.avatar_url && (
-                  <Image
-                    src={user.user_metadata.avatar_url}
-                    alt={user.user_metadata.user_name || "User"}
-                    width={32}
-                    height={32}
-                    className="rounded-full"
-                    unoptimized
-                  />
-                )}
-                <span className="text-sm hidden sm:inline">
-                  {user.user_metadata?.user_name || user.email}
-                </span>
-                <SignOutButton />
-              </div>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-accent/10 transition-colors">
+                    {avatarUrl && (
+                      <Image
+                        src={avatarUrl}
+                        alt={displayName || "User"}
+                        width={28}
+                        height={28}
+                        className="rounded-full"
+                        unoptimized
+                      />
+                    )}
+                    <span className="text-sm hidden sm:inline">
+                      {displayName}
+                    </span>
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-48">
+                  <DropdownMenuItem asChild>
+                    <Link href={`/u/${profile?.username}`} className="flex items-center gap-2 cursor-pointer">
+                      <User className="h-4 w-4" />
+                      View Profile
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/settings" className="flex items-center gap-2 cursor-pointer">
+                      <Settings className="h-4 w-4" />
+                      Account Settings
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={handleSignOut} className="flex items-center gap-2 cursor-pointer text-destructive focus:text-destructive">
+                    <LogOut className="h-4 w-4" />
+                    Sign Out
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             ) : (
               <Link href="/login" className="hidden sm:block">
                 <Button variant="ghost" size="sm" className="mono text-xs">
@@ -118,7 +167,7 @@ export function Header() {
                 onClick={closeMenu}
                 className="flex items-center gap-2 font-bold text-lg tracking-tight"
               >
-                <Logo3D size={32} syncWithScroll />
+                <Logo3D size={32} syncWithScroll={isLandingPage && !isMenuOpen} overrideColor={!isLandingPage ? logoColor : null} />
                 VERTEX
               </Link>
 

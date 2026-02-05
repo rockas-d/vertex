@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Logo3D } from "@/components/ui/logo-3d";
 
@@ -11,11 +12,18 @@ const footerLinks = [
   { href: "/docs", label: "Docs" },
 ];
 
+const HIDDEN_ON_PATHS = ["/playground"];
+
 interface FooterProps {
   className?: string;
 }
 
 export function Footer({ className }: FooterProps) {
+  const pathname = usePathname();
+  const isHidden = HIDDEN_ON_PATHS.some((path) => pathname?.startsWith(path));
+
+  if (isHidden) return null;
+
   return (
     <footer
       className={cn("relative border-t border-border bg-background", className)}

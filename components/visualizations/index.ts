@@ -10,10 +10,15 @@ export {
   type VisualizationCanvasProps,
 } from "./visualization-canvas";
 export { WebGLFallback } from "./webgl-fallback";
+export { StarField } from "./star-field";
 export {
   ParametricSurface,
   type ParametricSurfaceProps,
 } from "./parametric-surface";
+export {
+  DraggableSurface,
+  type DraggableSurfaceProps,
+} from "./draggable-surface";
 export {
   MatrixTransform,
   isMatrix3D,

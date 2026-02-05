@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { Header, Footer } from "@/components/layout";
+import { Header } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 
 export default function VisualizationNotFound() {
   return (
     <>
       <Header />
-      <main className="min-h-screen pt-16 flex items-center justify-center">
+      <main className="h-screen overflow-hidden pt-16 flex items-center justify-center">
         <div className="container-full max-w-lg text-center">
           <h1 className="display-large mb-4">Visualization not found</h1>
           <p className="body-lg text-muted-foreground mb-8">
@@ -22,7 +22,6 @@ export default function VisualizationNotFound() {
           </div>
         </div>
       </main>
-      <Footer />
     </>
   );
 }

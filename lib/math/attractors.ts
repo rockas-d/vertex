@@ -31,8 +31,8 @@ export type DerivativeFunction = (
 ) => [number, number, number];
 
 export const ATTRACTOR_LIMITS = {
-  MAX_POINTS_LIMIT: 10000,
-  DEFAULT_MAX_POINTS: 5000,
+  MAX_POINTS_LIMIT: 100000,
+  DEFAULT_MAX_POINTS: 50000,
   DEFAULT_DT: 0.01,
 } as const;
 

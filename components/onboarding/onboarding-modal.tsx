@@ -12,7 +12,7 @@ import {
   LayoutGrid,
   Save,
 } from "lucide-react";
-import { useOnboarding } from "@/lib/hooks/use-onboarding";
+import { useOnboarding } from "@/lib/providers/onboarding";
 
 interface StepContent {
   icon: React.ReactNode;

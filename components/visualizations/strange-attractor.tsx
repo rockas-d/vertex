@@ -35,6 +35,26 @@ const DEFAULT_COLOR = "#d4ff00";
 const DEFAULT_POINT_SIZE = 2;
 const STEPS_PER_FRAME = 5;
 
+function createCircleTexture(): THREE.Texture {
+  const size = 32;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d")!;
+  
+  const center = size / 2;
+  const radius = size / 2 - 1;
+  
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.arc(center, center, radius, 0, Math.PI * 2);
+  ctx.fill();
+  
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.needsUpdate = true;
+  return texture;
+}
+
 export interface StrangeAttractorProps {
   type: AttractorType;
   params?: Partial<AttractorParams[AttractorType]>;
@@ -185,6 +205,11 @@ export function StrangeAttractor({
   }, [clampedMaxPoints]);
 
   const parsedColor = useMemo(() => new THREE.Color(color), [color]);
+  
+  const circleTexture = useMemo(() => {
+    if (typeof document === "undefined") return null;
+    return createCircleTexture();
+  }, []);
 
   const reportError = useCallback(
     (error: Error) => {
@@ -241,8 +266,9 @@ export function StrangeAttractor({
   useEffect(() => {
     return () => {
       geometry.dispose();
+      circleTexture?.dispose();
     };
-  }, [geometry]);
+  }, [geometry, circleTexture]);
 
   if (!derivatives) {
     return null;
@@ -254,9 +280,11 @@ export function StrangeAttractor({
         size={pointSize}
         vertexColors
         transparent
-        opacity={0.8}
+        opacity={1}
         sizeAttenuation
         depthWrite={false}
+        map={circleTexture}
+        alphaTest={0.5}
       />
     </points>
   );

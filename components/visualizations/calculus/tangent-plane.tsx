@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useMemo, useEffect, useCallback } from "react";
+import { useRef, useMemo, useEffect, useCallback, useState } from "react";
+import { ThreeEvent, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { SecureEquationParser } from "@/lib/math/parser";
 import { LIMITS } from "@/lib/constants";
@@ -15,6 +16,9 @@ export interface TangentPlaneProps {
   planeColor?: string;
   surfaceColor?: string;
   onError?: (error: Error) => void;
+  onPointChange?: (point: [number, number]) => void;
+  onDragStart?: () => void;
+  onDragEnd?: () => void;
 }
 
 const H = 0.001; // Small h for numerical derivatives
@@ -135,6 +139,77 @@ function generateSurfaceGeometry(
   return { positions, normals, indices };
 }
 
+interface DraggablePointProps {
+  position: THREE.Vector3;
+  onDrag?: (x: number, y: number) => void;
+  onDragStart?: () => void;
+  onDragEnd?: () => void;
+}
+
+function DraggablePoint({ position, onDrag, onDragStart, onDragEnd }: DraggablePointProps) {
+  const [isDragging, setIsDragging] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const { camera, raycaster, gl } = useThree();
+  const dragPlane = useRef(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0));
+  const intersection = useRef(new THREE.Vector3());
+
+  const handlePointerDown = useCallback((e: ThreeEvent<PointerEvent>) => {
+    e.stopPropagation();
+    setIsDragging(true);
+    onDragStart?.();
+    (e.target as HTMLElement).setPointerCapture(e.pointerId);
+    dragPlane.current.setFromNormalAndCoplanarPoint(
+      new THREE.Vector3(0, 1, 0),
+      position
+    );
+  }, [position, onDragStart]);
+
+  const handlePointerUp = useCallback((e: ThreeEvent<PointerEvent>) => {
+    setIsDragging(false);
+    onDragEnd?.();
+    (e.target as HTMLElement).releasePointerCapture(e.pointerId);
+  }, [onDragEnd]);
+
+  const handlePointerMove = useCallback((e: ThreeEvent<PointerEvent>) => {
+    if (!isDragging || !onDrag) return;
+    
+    const rect = gl.domElement.getBoundingClientRect();
+    const mouse = new THREE.Vector2(
+      ((e.clientX - rect.left) / rect.width) * 2 - 1,
+      -((e.clientY - rect.top) / rect.height) * 2 + 1
+    );
+    
+    raycaster.setFromCamera(mouse, camera);
+    if (raycaster.ray.intersectPlane(dragPlane.current, intersection.current)) {
+      const x = Math.max(-3, Math.min(3, intersection.current.x));
+      const y = Math.max(-3, Math.min(3, intersection.current.z));
+      onDrag(x, y);
+    }
+  }, [isDragging, onDrag, camera, raycaster, gl]);
+
+  const handlePointerOut = useCallback(() => {
+    setIsHovered(false);
+    if (isDragging) {
+      setIsDragging(false);
+      onDragEnd?.();
+    }
+  }, [isDragging, onDragEnd]);
+
+  return (
+    <mesh
+      position={position}
+      onPointerDown={handlePointerDown}
+      onPointerUp={handlePointerUp}
+      onPointerMove={handlePointerMove}
+      onPointerOver={() => setIsHovered(true)}
+      onPointerOut={handlePointerOut}
+    >
+      <sphereGeometry args={[isDragging ? 0.12 : isHovered ? 0.1 : 0.08, 16, 16]} />
+      <meshBasicMaterial color={isDragging ? "#00ffff" : isHovered ? "#ffff00" : "#ffffff"} />
+    </mesh>
+  );
+}
+
 export function TangentPlane({
   equation,
   point,
@@ -145,10 +220,12 @@ export function TangentPlane({
   planeColor = "#00ffff",
   surfaceColor = "#d4ff00",
   onError,
+  onPointChange,
+  onDragStart,
+  onDragEnd,
 }: TangentPlaneProps) {
   const surfaceMeshRef = useRef<THREE.Mesh>(null);
   const planeMeshRef = useRef<THREE.Mesh>(null);
-  const pointMeshRef = useRef<THREE.Mesh>(null);
 
   const parser = useMemo(() => {
     return new SecureEquationParser(["x", "y"]);
@@ -239,12 +316,10 @@ export function TangentPlane({
   useEffect(() => {
     const surfaceMesh = surfaceMeshRef.current;
     const planeMesh = planeMeshRef.current;
-    const pointMesh = pointMeshRef.current;
     
     return () => {
       surfaceMesh?.geometry?.dispose();
       planeMesh?.geometry?.dispose();
-      pointMesh?.geometry?.dispose();
 
       const disposeMaterial = (mesh: THREE.Mesh | null) => {
         if (!mesh) return;
@@ -257,7 +332,6 @@ export function TangentPlane({
 
       disposeMaterial(surfaceMesh);
       disposeMaterial(planeMesh);
-      disposeMaterial(pointMesh);
     };
   }, [surfaceGeometry]);
 
@@ -293,10 +367,12 @@ export function TangentPlane({
         />
       </mesh>
 
-      <mesh ref={pointMeshRef} position={tangentData.tangentPoint}>
-        <sphereGeometry args={[0.08, 16, 16]} />
-        <meshBasicMaterial color="#ffffff" />
-      </mesh>
+      <DraggablePoint
+        position={tangentData.tangentPoint}
+        onDrag={onPointChange ? (x, y) => onPointChange([x, y]) : undefined}
+        onDragStart={onDragStart}
+        onDragEnd={onDragEnd}
+      />
     </group>
   );
 }

@@ -110,12 +110,14 @@ function RhombicosidodecahedronShape({
   edgeColor = "#d4ff00", 
   vertexColor = "#ffffff",
   scale = 1,
-  syncWithScroll = false
+  syncWithScroll = false,
+  overrideColor
 }: { 
   edgeColor?: string; 
   vertexColor?: string;
   scale?: number;
   syncWithScroll?: boolean;
+  overrideColor?: string | null;
 }) {
   const groupRef = useRef<THREE.Group>(null);
   const edgeMaterialRef = useRef<THREE.LineBasicMaterial>(null);
@@ -144,9 +146,15 @@ function RhombicosidodecahedronShape({
       groupRef.current.rotation.y = state.clock.elapsedTime * 0.2;
     }
 
-    if (syncWithScroll && edgeMaterialRef.current) {
-      const colorIndex = progressToColorIndex(scrollState.progress);
-      targetColor.current.set(SHAPE_COLORS[colorIndex]);
+    if (edgeMaterialRef.current) {
+      if (overrideColor) {
+        targetColor.current.set(overrideColor);
+      } else if (syncWithScroll) {
+        const colorIndex = progressToColorIndex(scrollState.progress);
+        targetColor.current.set(SHAPE_COLORS[colorIndex]);
+      } else {
+        targetColor.current.set(edgeColor);
+      }
       currentColor.current.lerp(targetColor.current, 1 - Math.exp(-8 * delta));
       edgeMaterialRef.current.color.copy(currentColor.current);
     }
@@ -170,6 +178,7 @@ interface Logo3DProps {
   vertexColor?: string;
   className?: string;
   syncWithScroll?: boolean;
+  overrideColor?: string | null;
 }
 
 export function Logo3D({ 
@@ -177,7 +186,8 @@ export function Logo3D({
   edgeColor = "#d4ff00",
   vertexColor = "#ffffff",
   className = "",
-  syncWithScroll = false
+  syncWithScroll = false,
+  overrideColor
 }: Logo3DProps) {
   return (
     <div className={className} style={{ width: size, height: size }}>
@@ -186,6 +196,7 @@ export function Logo3D({
           edgeColor={edgeColor} 
           vertexColor={vertexColor} 
           syncWithScroll={syncWithScroll}
+          overrideColor={overrideColor}
         />
       </Canvas>
     </div>

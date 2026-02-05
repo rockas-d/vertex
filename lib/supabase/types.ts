@@ -14,6 +14,7 @@ export interface Database {
           id: string;
           username: string | null;
           avatar_url: string | null;
+          bio: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -21,6 +22,7 @@ export interface Database {
           id: string;
           username?: string | null;
           avatar_url?: string | null;
+          bio?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -28,6 +30,7 @@ export interface Database {
           id?: string;
           username?: string | null;
           avatar_url?: string | null;
+          bio?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -39,6 +42,8 @@ export interface Database {
           user_id: string;
           title: string;
           equation: string | null;
+          equations: string[];
+          positions: [number, number, number][];
           visualization_type: string;
           parameters: Json;
           settings: Json;
@@ -51,6 +56,8 @@ export interface Database {
           user_id: string;
           title: string;
           equation?: string | null;
+          equations?: string[];
+          positions?: [number, number, number][];
           visualization_type: string;
           parameters?: Json;
           settings?: Json;
@@ -63,6 +70,8 @@ export interface Database {
           user_id?: string;
           title?: string;
           equation?: string | null;
+          equations?: string[];
+          positions?: [number, number, number][];
           visualization_type?: string;
           parameters?: Json;
           settings?: Json;

@@ -13,6 +13,7 @@ export interface BaseVisualizationProps {
   autoRotateSpeed?: number;
   enableZoom?: boolean;
   enablePan?: boolean;
+  enableRotate?: boolean;
 }
 
 function GridFloor() {
@@ -73,6 +74,7 @@ export function BaseVisualization({
   autoRotateSpeed = 0.5,
   enableZoom = true,
   enablePan = true,
+  enableRotate = true,
 }: BaseVisualizationProps) {
   const groupRef = useRef<THREE.Group>(null);
 
@@ -86,6 +88,7 @@ export function BaseVisualization({
       <OrbitControls
         enableZoom={enableZoom}
         enablePan={enablePan}
+        enableRotate={enableRotate}
         autoRotate={autoRotate}
         autoRotateSpeed={autoRotateSpeed}
       />

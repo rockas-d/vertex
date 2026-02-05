@@ -14,6 +14,17 @@ import {
   Matrix3D,
 } from "@/components/visualizations";
 
+const SURFACE_COLORS = [
+  "#d4ff00",
+  "#00d4ff",
+  "#ff6b6b",
+  "#a855f7",
+  "#00ff88",
+  "#ffa500",
+  "#ff00d4",
+  "#ffff00",
+];
+
 interface VisualizationRendererProps {
   visualization: Visualization;
 }
@@ -31,15 +42,35 @@ export function VisualizationRenderer({
 
   const renderVisualization = () => {
     switch (type) {
-      case "parametric-surface":
+      case "parametric-surface": {
+        const { equations, positions } = visualization;
+        
+        if (equations && equations.length > 0) {
+          return (
+            <>
+              {equations.map((eq, index) => {
+                const position = positions?.[index] || [0, 0, 0];
+                return (
+                  <group key={index} position={position as [number, number, number]}>
+                    <ParametricSurface
+                      equation={eq}
+                      wireframe
+                      color={SURFACE_COLORS[index % SURFACE_COLORS.length]}
+                    />
+                  </group>
+                );
+              })}
+            </>
+          );
+        }
         return (
           <ParametricSurface
             equation={visualization.equation || "sin(u) * cos(v)"}
-            wireframe={(params?.wireframe as boolean) ?? true}
-            color={(params?.color as string) || "#d4ff00"}
-            resolution={(params?.resolution as number) || 64}
+            wireframe
+            color="#d4ff00"
           />
         );
+      }
 
       case "matrix-transform": {
         const matrixData = params?.matrix as number[][] | undefined;
