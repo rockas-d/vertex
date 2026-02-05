@@ -4,8 +4,47 @@ import { useRef, useMemo } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { ConvexGeometry } from "three/addons/geometries/ConvexGeometry.js";
+import { scrollState } from "@/lib/providers/smooth-scroll";
 
 const PHI = (1 + Math.sqrt(5)) / 2;
+
+const SHAPE_COLORS = [
+  "#d4ff00",
+  "#a855f7",
+  "#00d4ff",
+  "#ff6b6b",
+  "#ff00d4",
+  "#00ff88",
+  "#ffa500",
+  "#ff00d4",
+  "#ff6b6b",
+  "#00d4ff",
+  "#ffcc00",
+  "#ff6b6b",
+  "#6366f1",
+];
+
+const SHAPE_WEIGHTS = [0.6, 1.0333, 1.0333, 1.0333, 1.0333, 1.0333, 1.5, 0.9555, 1.4559, 0.9555, 0.9555, 0.9555, 0.9554];
+const TOTAL_WEIGHT = SHAPE_WEIGHTS.reduce((a, b) => a + b, 0);
+const CUMULATIVE_WEIGHTS: number[] = [];
+let cumulative = 0;
+for (const w of SHAPE_WEIGHTS) {
+  CUMULATIVE_WEIGHTS.push(cumulative);
+  cumulative += w;
+}
+
+function progressToColorIndex(progress: number): number {
+  const scaledProgress = progress * TOTAL_WEIGHT;
+  let index = 0;
+  for (let i = 0; i < SHAPE_WEIGHTS.length; i++) {
+    if (scaledProgress < CUMULATIVE_WEIGHTS[i] + SHAPE_WEIGHTS[i]) {
+      index = i;
+      break;
+    }
+    index = i;
+  }
+  return Math.min(index, SHAPE_COLORS.length - 1);
+}
 
 function generateRhombicosidodecahedronVertices(): THREE.Vector3[] {
   const vertices: THREE.Vector3[] = [];
@@ -70,13 +109,18 @@ function generateRhombicosidodecahedronVertices(): THREE.Vector3[] {
 function RhombicosidodecahedronShape({ 
   edgeColor = "#d4ff00", 
   vertexColor = "#ffffff",
-  scale = 1 
+  scale = 1,
+  syncWithScroll = false
 }: { 
   edgeColor?: string; 
   vertexColor?: string;
   scale?: number;
+  syncWithScroll?: boolean;
 }) {
   const groupRef = useRef<THREE.Group>(null);
+  const edgeMaterialRef = useRef<THREE.LineBasicMaterial>(null);
+  const currentColor = useRef(new THREE.Color(edgeColor));
+  const targetColor = useRef(new THREE.Color(edgeColor));
 
   const { pointsGeometry, edgesGeometry } = useMemo(() => {
     const vertices = generateRhombicosidodecahedronVertices();
@@ -94,17 +138,24 @@ function RhombicosidodecahedronShape({
     return { pointsGeometry: pointsGeo, edgesGeometry: edgesGeo };
   }, []);
 
-  useFrame((state) => {
+  useFrame((state, delta) => {
     if (groupRef.current) {
       groupRef.current.rotation.x = state.clock.elapsedTime * 0.3;
       groupRef.current.rotation.y = state.clock.elapsedTime * 0.2;
+    }
+
+    if (syncWithScroll && edgeMaterialRef.current) {
+      const colorIndex = progressToColorIndex(scrollState.progress);
+      targetColor.current.set(SHAPE_COLORS[colorIndex]);
+      currentColor.current.lerp(targetColor.current, 1 - Math.exp(-8 * delta));
+      edgeMaterialRef.current.color.copy(currentColor.current);
     }
   });
 
   return (
     <group ref={groupRef} scale={scale}>
       <lineSegments geometry={edgesGeometry}>
-        <lineBasicMaterial color={edgeColor} transparent opacity={0.9} />
+        <lineBasicMaterial ref={edgeMaterialRef} color={edgeColor} transparent opacity={0.9} />
       </lineSegments>
       <points geometry={pointsGeometry}>
         <pointsMaterial color={vertexColor} size={0.06} sizeAttenuation />
@@ -118,18 +169,24 @@ interface Logo3DProps {
   edgeColor?: string;
   vertexColor?: string;
   className?: string;
+  syncWithScroll?: boolean;
 }
 
 export function Logo3D({ 
   size = 40, 
   edgeColor = "#d4ff00",
   vertexColor = "#ffffff",
-  className = ""
+  className = "",
+  syncWithScroll = false
 }: Logo3DProps) {
   return (
     <div className={className} style={{ width: size, height: size }}>
       <Canvas camera={{ position: [0, 0, 2], fov: 50 }}>
-        <RhombicosidodecahedronShape edgeColor={edgeColor} vertexColor={vertexColor} />
+        <RhombicosidodecahedronShape 
+          edgeColor={edgeColor} 
+          vertexColor={vertexColor} 
+          syncWithScroll={syncWithScroll}
+        />
       </Canvas>
     </div>
   );

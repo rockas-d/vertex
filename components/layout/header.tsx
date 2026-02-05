@@ -60,7 +60,7 @@ export function Header() {
             href="/"
             className="flex items-center gap-2 font-bold text-lg tracking-tight"
           >
-            <Logo3D size={32} />
+            <Logo3D size={32} syncWithScroll />
             VERTEX
           </Link>
 
@@ -118,7 +118,7 @@ export function Header() {
                 onClick={closeMenu}
                 className="flex items-center gap-2 font-bold text-lg tracking-tight"
               >
-                <Logo3D size={32} />
+                <Logo3D size={32} syncWithScroll />
                 VERTEX
               </Link>
 
