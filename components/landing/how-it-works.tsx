@@ -1,61 +1,116 @@
 "use client";
 
 import { motion } from "motion/react";
+import {
+  ease,
+  staggerContainer,
+  charContainer,
+  charItem,
+  viewport,
+} from "@/lib/animations";
 
 const steps = [
   {
     number: "01",
     title: "Write",
     description: "Type mathematical expressions using familiar notation",
-    example: "sin(u) * cos(v)",
   },
   {
     number: "02",
     title: "Explore",
     description: "Rotate, zoom, and adjust parameters in real-time",
-    example: "a = 1.0 → 3.0",
   },
   {
     number: "03",
     title: "Share",
     description: "Save your work and share with a unique link",
-    example: "/v/abc123",
   },
 ];
 
+function SplitText({ text, className }: { text: string; className?: string }) {
+  return (
+    <motion.span
+      variants={charContainer}
+      initial="hidden"
+      whileInView="visible"
+      viewport={viewport.center}
+      className={className}
+      aria-label={text}
+    >
+      {text.split("").map((char, i) => (
+        <motion.span
+          key={i}
+          variants={charItem}
+          className="inline-block"
+          aria-hidden="true"
+        >
+          {char === " " ? "\u00A0" : char}
+        </motion.span>
+      ))}
+    </motion.span>
+  );
+}
+
 export function HowItWorks() {
   return (
-    <section className="relative h-screen flex items-end justify-start pb-24 sm:pb-32">
+    <section className="relative h-screen flex items-end pb-20 sm:pb-32">
       <div className="container-full relative z-10">
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.6 }}
-          className="max-w-lg"
+          variants={staggerContainer}
+          initial="hidden"
+          whileInView="visible"
+          viewport={viewport.half}
         >
-          <p className="text-primary font-mono text-sm tracking-widest mb-4">
-            [ 02 — PROCESS ]
-          </p>
-          
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight mb-8">
-            Equation to
-            <br />
-            <span className="text-primary">visualization</span>
+          <h2 className="text-[12vw] sm:text-[10vw] lg:text-[8vw] font-black tracking-tighter leading-[0.85] mb-12">
+            <span className="block">
+              <SplitText text="HOW IT" />
+            </span>
+            <span className="block text-[#ffa500]">
+              <SplitText text="WORKS" />
+            </span>
           </h2>
 
-          <div className="space-y-6">
-            {steps.map((step) => (
-              <div key={step.number} className="group">
-                <h3 className="text-xl font-bold mb-1">
+          <motion.div
+            variants={staggerContainer}
+            initial="hidden"
+            whileInView="visible"
+            viewport={viewport.half}
+            className="grid grid-cols-1 sm:grid-cols-3 gap-8 max-w-4xl"
+          >
+            {steps.map((step, index) => (
+              <motion.div
+                key={step.number}
+                initial={{ opacity: 0, y: 30, filter: "blur(8px)" }}
+                whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                viewport={viewport.half}
+                transition={{
+                  duration: 0.6,
+                  delay: 0.3 + index * 0.15,
+                  ease: ease.premium,
+                }}
+              >
+                <motion.span
+                  initial={{ opacity: 0, x: -10 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={viewport.half}
+                  transition={{
+                    duration: 0.4,
+                    delay: 0.4 + index * 0.15,
+                    ease: ease.snappy,
+                  }}
+                  className="text-[#ffa500] font-mono text-sm"
+                >
+                  {step.number}
+                </motion.span>
+                <h3 className="text-2xl font-black tracking-tight mt-2 mb-2">
                   {step.title}
                 </h3>
-                <p className="text-base text-foreground/70">
+                <p className="text-muted-foreground text-sm leading-relaxed">
                   {step.description}
                 </p>
-              </div>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         </motion.div>
       </div>
     </section>

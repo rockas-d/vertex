@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { Logo3D } from "@/components/ui/logo-3d";
 
 const footerLinks = [
   { href: "/explore", label: "Explore" },
@@ -23,7 +26,9 @@ export function Footer({ className }: FooterProps) {
       <div className="container-full py-8">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
           <div className="flex flex-col gap-2">
-            <span className="font-bold text-lg tracking-tight">VERTEX</span>
+            <Link href="/" className="flex items-center gap-2">
+              <Logo3D size={40} />
+            </Link>
             <span className="mono text-xs text-muted-foreground">
               Mathematics, visualized
             </span>

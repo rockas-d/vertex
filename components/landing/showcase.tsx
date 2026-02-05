@@ -3,120 +3,418 @@
 import { motion } from "motion/react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import {
+  ease,
+  staggerContainer,
+  charContainer,
+  charItem,
+  viewport,
+} from "@/lib/animations";
 
-interface ShowcaseItem {
-  title: string;
-  category: string;
-  equation: string;
-  description: string;
-  position: "bottom-left" | "bottom-right" | "top-left" | "top-right" | "center-left" | "center-right";
+function SplitText({
+  text,
+  className,
+  charClassName,
+}: {
+  text: string;
+  className?: string;
+  charClassName?: (char: string, index: number) => string;
+}) {
+  return (
+    <motion.span
+      variants={charContainer}
+      initial="hidden"
+      whileInView="visible"
+      viewport={viewport.center}
+      className={className}
+      aria-label={text}
+    >
+      {text.split("").map((char, i) => (
+        <motion.span
+          key={i}
+          variants={charItem}
+          className={`inline-block ${charClassName ? charClassName(char, i) : ""}`}
+          aria-hidden="true"
+        >
+          {char === " " ? "\u00A0" : char}
+        </motion.span>
+      ))}
+    </motion.span>
+  );
 }
 
-const showcaseItems: ShowcaseItem[] = [
-  {
-    title: "Lorenz Attractor",
-    category: "Chaos Theory",
-    equation: "σ=10, ρ=28, β=8/3",
-    description: "The butterfly that started chaos theory. Watch trajectories diverge from nearly identical starting points.",
-    position: "bottom-right",
-  },
-  {
-    title: "Möbius Strip",
-    category: "Topology",
-    equation: "(1+v/2·cos(u/2))·cos(u)",
-    description: "A surface with only one side and one edge. Travel along it and return upside down.",
-    position: "center-left",
-  },
-  {
-    title: "Saddle Surface",
-    category: "Calculus",
-    equation: "z = x² - y²",
-    description: "A hyperbolic paraboloid. Every point is a saddle point with positive and negative curvature.",
-    position: "center-right",
-  },
-  {
-    title: "Rotation Matrix",
-    category: "Linear Algebra",
-    equation: "[cos θ, -sin θ; sin θ, cos θ]",
-    description: "Watch basis vectors rotate as θ changes. The determinant stays 1, preserving area.",
-    position: "top-left",
-  },
-];
+function ShowcaseIntro() {
+  const words = ["explore", "learn", "create"];
 
-const positionClasses: Record<ShowcaseItem["position"], string> = {
-  "bottom-left": "items-end justify-start pb-20 sm:pb-32",
-  "bottom-right": "items-end justify-end pb-20 sm:pb-32 text-right",
-  "top-left": "items-end sm:items-start justify-start pb-20 sm:pb-0 sm:pt-32",
-  "top-right": "items-end sm:items-start justify-end pb-20 sm:pb-0 sm:pt-32 text-right",
-  "center-left": "items-end sm:items-center justify-start pb-20 sm:pb-0",
-  "center-right": "items-end sm:items-center justify-end pb-20 sm:pb-0 text-right",
-};
+  return (
+    <section className="relative h-screen flex items-center justify-center">
+      <div className="container-full relative z-10 flex justify-center">
+        <div className="flex flex-col items-start">
+          <div className="flex items-center gap-4 sm:gap-6 font-mono text-sm sm:text-base tracking-[0.2em] uppercase mb-4">
+            {words.map((word, i) => (
+              <motion.span
+                key={word}
+                initial={{ opacity: 0, x: -20, filter: "blur(4px)" }}
+                whileInView={{ opacity: 1, x: 0, filter: "blur(0px)" }}
+                viewport={viewport.half}
+                transition={{
+                  duration: 0.5,
+                  delay: 0.35 + i * 0.1,
+                  ease: ease.premium,
+                }}
+                className="flex items-center gap-4 sm:gap-6"
+              >
+                {i > 0 && (
+                  <motion.span
+                    initial={{ opacity: 0, scale: 0 }}
+                    whileInView={{ opacity: 1, scale: 1 }}
+                    viewport={viewport.half}
+                    transition={{
+                      duration: 0.3,
+                      delay: 0.4 + i * 0.1,
+                      ease: ease.snappy,
+                    }}
+                    className="text-[#ff00d4]/50 text-lg"
+                  >
+                    /
+                  </motion.span>
+                )}
+                <span className="text-white/70">{word}</span>
+              </motion.span>
+            ))}
+          </div>
+          <h2 className="text-[15vw] sm:text-[12vw] lg:text-[10vw] font-black tracking-tighter leading-[0.85] text-white">
+            <SplitText text="SHOWCASE" />
+          </h2>
+        </div>
+      </div>
+    </section>
+  );
+}
 
-const contentAlignClasses: Record<ShowcaseItem["position"], string> = {
-  "bottom-left": "",
-  "bottom-right": "ml-auto",
-  "top-left": "",
-  "top-right": "ml-auto",
-  "center-left": "",
-  "center-right": "ml-auto",
-};
+function LorenzSection() {
+  const chaosChars = "CHAOS".split("");
 
-const flexDirection: Record<ShowcaseItem["position"], string> = {
-  "bottom-left": "",
-  "bottom-right": "flex-row-reverse",
-  "top-left": "",
-  "top-right": "flex-row-reverse",
-  "center-left": "",
-  "center-right": "flex-row-reverse",
-};
-
-function ShowcaseSection({ item, index }: { item: ShowcaseItem; index: number }) {
-  const isRightAligned = item.position.includes("right");
+  const chaosCharVariants = {
+    hidden: (i: number) => ({
+      opacity: 0,
+      y: 80,
+      filter: "blur(20px)",
+      transition: {
+        duration: 0.6,
+        delay: (chaosChars.length - 1 - i) * 0.08,
+        ease: ease.premium,
+      },
+    }),
+    visible: (i: number) => ({
+      opacity: 0.25,
+      y: 0,
+      filter: "blur(0px)",
+      transition: {
+        duration: 0.6,
+        delay: i * 0.06,
+        ease: ease.expo,
+      },
+    }),
+  };
   
   return (
-    <section className={`relative h-screen flex overflow-hidden ${positionClasses[item.position]}`}>
+    <section className="relative h-screen flex items-end justify-end pb-20 sm:pb-32">
       <div className="container-full relative z-10">
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.6, ease: "easeOut" }}
-          className={`max-w-sm sm:max-w-md ${contentAlignClasses[item.position]}`}
+          variants={staggerContainer}
+          initial="hidden"
+          whileInView="visible"
+          viewport={viewport.half}
+          className="text-right"
         >
-          {index === 0 && (
-            <p className={`text-primary font-mono text-sm tracking-widest mb-6 ${isRightAligned ? "text-right" : ""}`}>
-              [ 03 — SHOWCASE ]
-            </p>
-          )}
-          
-          <div className={`flex items-center gap-3 mb-4 ${flexDirection[item.position]}`}>
-            <span className="text-sm font-mono text-foreground/60 uppercase tracking-widest">
-              0{index + 1} / 04
-            </span>
-            <span className="text-xs font-mono text-primary/60 px-2 py-0.5 rounded border border-primary/20">
-              {item.category}
-            </span>
+          <div className="relative inline-block">
+            <div className="text-[18vw] sm:text-[14vw] lg:text-[10vw] font-black text-white/10 leading-none tracking-tighter">
+              {chaosChars.map((char, i) => (
+                <motion.span
+                  key={i}
+                  custom={i}
+                  variants={chaosCharVariants}
+                  initial="hidden"
+                  whileInView="visible"
+                  viewport={viewport.half}
+                  className="inline-block"
+                >
+                  {char}
+                </motion.span>
+              ))}
+            </div>
+            <div className="absolute bottom-1 sm:bottom-2 lg:bottom-4 right-0 text-right">
+              <motion.h2
+                initial={{ opacity: 0, y: 20, filter: "blur(8px)" }}
+                whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                viewport={viewport.half}
+                transition={{ duration: 0.5, delay: 0.5, ease: ease.premium }}
+                className="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight"
+              >
+                Lorenz System
+              </motion.h2>
+              <motion.p
+                initial={{ opacity: 0, y: 15, filter: "blur(8px)" }}
+                whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                viewport={viewport.half}
+                transition={{ duration: 0.5, delay: 0.65, ease: ease.premium }}
+                className="font-mono text-xs sm:text-sm text-[#ff6b6b] mt-1 sm:mt-2"
+              >
+                dx/dt = σ(y − x)
+              </motion.p>
+            </div>
           </div>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
 
-          <h2 className="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight mb-2">
-            {item.title}
-          </h2>
-          
-          <p className="font-mono text-lg sm:text-2xl text-primary mb-3 sm:mb-4 tracking-tight">
-            {item.equation}
-          </p>
-          
-          <p className="text-foreground/70 text-base sm:text-lg leading-relaxed mb-4 sm:mb-5">
-            {item.description}
-          </p>
+function MobiusSection() {
+  const twistChars = "TWIST".split("");
 
-          <Link
-            href="/presets"
-            className={`group inline-flex items-center gap-2 text-base text-foreground/60 hover:text-primary transition-colors ${item.position.includes("right") ? "flex-row-reverse" : ""}`}
+  const charVariants = {
+    hidden: (i: number) => ({
+      opacity: 0,
+      y: 80,
+      filter: "blur(20px)",
+      transition: {
+        duration: 0.6,
+        delay: (twistChars.length - 1 - i) * 0.08,
+        ease: ease.premium,
+      },
+    }),
+    visible: (i: number) => ({
+      opacity: 0.2,
+      y: 0,
+      filter: "blur(0px)",
+      transition: {
+        duration: 0.6,
+        delay: i * 0.06,
+        ease: ease.expo,
+      },
+    }),
+  };
+
+  return (
+    <section className="relative h-screen flex items-center">
+      <div className="container-full relative z-10">
+        <motion.div
+          variants={staggerContainer}
+          initial="hidden"
+          whileInView="visible"
+          viewport={viewport.half}
+        >
+          <div className="relative inline-block">
+            <div className="text-[18vw] sm:text-[14vw] lg:text-[10vw] font-black text-white/10 leading-none tracking-tighter">
+              {twistChars.map((char, i) => (
+                <motion.span
+                  key={i}
+                  custom={i}
+                  variants={charVariants}
+                  initial="hidden"
+                  whileInView="visible"
+                  viewport={viewport.half}
+                  className="inline-block"
+                >
+                  {char}
+                </motion.span>
+              ))}
+            </div>
+            <div className="absolute bottom-1 sm:bottom-2 lg:bottom-4 left-0">
+              <motion.h2
+                initial={{ opacity: 0, y: 20, filter: "blur(8px)" }}
+                whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                viewport={viewport.half}
+                transition={{ duration: 0.5, delay: 0.5, ease: ease.premium }}
+                className="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight"
+              >
+                Möbius Strip
+              </motion.h2>
+              <motion.p
+                initial={{ opacity: 0, y: 15, filter: "blur(8px)" }}
+                whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                viewport={viewport.half}
+                transition={{ duration: 0.5, delay: 0.65, ease: ease.premium }}
+                className="font-mono text-xs sm:text-sm text-[#00d4ff] mt-1 sm:mt-2"
+              >
+                One side · One edge
+              </motion.p>
+            </div>
+          </div>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
+function SaddleSection() {
+  const curveChars = "CURVE".split("");
+
+  const charVariants = {
+    hidden: (i: number) => ({
+      opacity: 0,
+      y: 80,
+      filter: "blur(20px)",
+      transition: {
+        duration: 0.6,
+        delay: (curveChars.length - 1 - i) * 0.08,
+        ease: ease.premium,
+      },
+    }),
+    visible: (i: number) => ({
+      opacity: 0.2,
+      y: 0,
+      filter: "blur(0px)",
+      transition: {
+        duration: 0.6,
+        delay: i * 0.06,
+        ease: ease.expo,
+      },
+    }),
+  };
+
+  return (
+    <section className="relative h-screen flex items-center justify-end">
+      <div className="container-full relative z-10">
+        <motion.div
+          variants={staggerContainer}
+          initial="hidden"
+          whileInView="visible"
+          viewport={viewport.half}
+          className="text-right"
+        >
+          <div className="relative inline-block">
+            <div className="text-[18vw] sm:text-[14vw] lg:text-[10vw] font-black text-white/10 leading-none tracking-tighter">
+              {curveChars.map((char, i) => (
+                <motion.span
+                  key={i}
+                  custom={i}
+                  variants={charVariants}
+                  initial="hidden"
+                  whileInView="visible"
+                  viewport={viewport.half}
+                  className="inline-block"
+                >
+                  {char}
+                </motion.span>
+              ))}
+            </div>
+            <div className="absolute bottom-1 sm:bottom-2 lg:bottom-4 right-0 text-right">
+              <motion.h2
+                initial={{ opacity: 0, y: 20, filter: "blur(8px)" }}
+                whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                viewport={viewport.half}
+                transition={{ duration: 0.5, delay: 0.5, ease: ease.premium }}
+                className="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight"
+              >
+                Saddle Surface
+              </motion.h2>
+              <motion.p
+                initial={{ opacity: 0, y: 15, filter: "blur(8px)" }}
+                whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                viewport={viewport.half}
+                transition={{ duration: 0.5, delay: 0.65, ease: ease.premium }}
+                className="font-mono text-xs sm:text-sm text-[#ffcc00] mt-1 sm:mt-2"
+              >
+                z = x² − y²
+              </motion.p>
+            </div>
+          </div>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
+function RotationSection() {
+  const spinChars = "SPIN".split("");
+
+  const charVariants = {
+    hidden: (i: number) => ({
+      opacity: 0,
+      y: 80,
+      filter: "blur(20px)",
+      transition: {
+        duration: 0.6,
+        delay: (spinChars.length - 1 - i) * 0.08,
+        ease: ease.premium,
+      },
+    }),
+    visible: (i: number) => ({
+      opacity: 0.2,
+      y: 0,
+      filter: "blur(0px)",
+      transition: {
+        duration: 0.6,
+        delay: i * 0.06,
+        ease: ease.expo,
+      },
+    }),
+  };
+
+  return (
+    <section className="relative h-screen flex items-start pt-20 sm:pt-32">
+      <div className="container-full relative z-10">
+        <motion.div
+          variants={staggerContainer}
+          initial="hidden"
+          whileInView="visible"
+          viewport={viewport.half}
+        >
+          <div className="relative inline-block">
+            <div className="text-[20vw] sm:text-[16vw] lg:text-[12vw] font-black text-white/10 leading-none tracking-tighter">
+              {spinChars.map((char, i) => (
+                <motion.span
+                  key={i}
+                  custom={i}
+                  variants={charVariants}
+                  initial="hidden"
+                  whileInView="visible"
+                  viewport={viewport.half}
+                  className="inline-block"
+                >
+                  {char}
+                </motion.span>
+              ))}
+            </div>
+            <div className="absolute bottom-1 sm:bottom-2 lg:bottom-4 left-0">
+              <motion.h2
+                initial={{ opacity: 0, y: 20, filter: "blur(8px)" }}
+                whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                viewport={viewport.half}
+                transition={{ duration: 0.5, delay: 0.5, ease: ease.premium }}
+                className="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight"
+              >
+                Rotation Matrix
+              </motion.h2>
+              <motion.p
+                initial={{ opacity: 0, y: 15, filter: "blur(8px)" }}
+                whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                viewport={viewport.half}
+                transition={{ duration: 0.5, delay: 0.65, ease: ease.premium }}
+                className="font-mono text-xs sm:text-sm text-[#ff6b6b] mt-1 sm:mt-2"
+              >
+                det(R) = 1 · Area preserved
+              </motion.p>
+            </div>
+          </div>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={viewport.half}
+            transition={{ duration: 0.5, delay: 0.8, ease: ease.premium }}
+            className="mt-8"
           >
-            Explore
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-          </Link>
+            <Link
+              href="/presets"
+              className="group inline-flex items-center gap-2 text-xs sm:text-sm text-muted-foreground hover:text-[#ff6b6b] transition-colors"
+            >
+              <span>View all presets</span>
+              <ArrowRight className="h-3 w-3 sm:h-4 sm:w-4 transition-transform group-hover:translate-x-1" />
+            </Link>
+          </motion.div>
         </motion.div>
       </div>
     </section>
@@ -126,9 +424,11 @@ function ShowcaseSection({ item, index }: { item: ShowcaseItem; index: number })
 export function Showcase() {
   return (
     <>
-      {showcaseItems.map((item, index) => (
-        <ShowcaseSection key={item.title} item={item} index={index} />
-      ))}
+      <ShowcaseIntro />
+      <LorenzSection />
+      <MobiusSection />
+      <SaddleSection />
+      <RotationSection />
     </>
   );
 }

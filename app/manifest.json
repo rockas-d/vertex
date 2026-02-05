@@ -1,0 +1,21 @@
+{
+  "name": "Vertex — Mathematics, Visualized",
+  "short_name": "Vertex",
+  "description": "A WebGL-powered sandbox for exploring mathematics visually — from matrix transformations to strange attractors.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#d4ff00",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "any",
+      "type": "image/x-icon"
+    },
+    {
+      "src": "/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

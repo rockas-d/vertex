@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { useAuth, SignOutButton } from "@/components/auth";
 import { cn } from "@/lib/utils";
+import { Logo3D } from "@/components/ui/logo-3d";
 
 const navItems = [
   { href: "/", label: "Home" },
@@ -54,7 +55,8 @@ export function Header() {
         )}
       >
         <div className="container-full flex items-center justify-between h-16">
-          <Link href="/" className="font-bold text-lg tracking-tight">
+          <Link href="/" className="flex items-center gap-2 font-bold text-lg tracking-tight">
+            <Logo3D size={32} />
             VERTEX
           </Link>
 
@@ -107,8 +109,9 @@ export function Header() {
               <Link
                 href="/"
                 onClick={closeMenu}
-                className="font-bold text-lg tracking-tight"
+                className="flex items-center gap-2 font-bold text-lg tracking-tight"
               >
+                <Logo3D size={32} />
                 VERTEX
               </Link>
 

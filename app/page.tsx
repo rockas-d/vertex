@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { motion } from "motion/react";
 import { ChevronDown } from "lucide-react";
 import LandingScene from "@/components/scenes/landing-scene";
-import { Header, Footer } from "@/components/layout";
+import { Header } from "@/components/layout";
 import { Features, HowItWorks, Showcase, CTA } from "@/components/landing";
 
 function HeroSection() {
@@ -18,23 +18,25 @@ function HeroSection() {
   return (
     <section className="relative w-full h-screen flex flex-col items-center justify-center">
       <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-        <motion.h1
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.2 }}
-          className="font-black text-[15vw] sm:text-[20vw] leading-none tracking-tighter text-white mix-blend-difference"
-          style={{ fontFamily: "var(--font-geist-sans)" }}
-        >
-          VERTEX
-        </motion.h1>
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.4 }}
-          className="mt-4 text-base sm:text-lg tracking-[0.2em] sm:tracking-[0.3em] text-white/80 uppercase"
-        >
-          Mathematics, visualized
-        </motion.p>
+        <div className="flex flex-col items-end">
+          <motion.h1
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.2 }}
+            className="font-black text-[15vw] sm:text-[20vw] leading-none tracking-tighter text-white mix-blend-difference"
+            style={{ fontFamily: "var(--font-geist-sans)" }}
+          >
+            VERTEX
+          </motion.h1>
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.4 }}
+            className="-mt-[1vw] sm:-mt-[1.5vw] -mr-[1vw] text-sm sm:text-base font-mono tracking-wide text-white/60"
+          >
+            &lt;mathematics, visualized&gt;
+          </motion.p>
+        </div>
       </div>
 
       <motion.button
@@ -72,7 +74,6 @@ export default function Home() {
           <Showcase />
           <CTA />
         </main>
-        <Footer />
       </div>
     </>
   );

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { AuthProvider } from "@/components/auth";
+import { Footer } from "@/components/layout";
 import { SmoothScrollProvider } from "@/lib/providers/smooth-scroll";
 import "lenis/dist/lenis.css";
 import "./globals.css";
@@ -43,7 +44,10 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <AuthProvider>
-          <SmoothScrollProvider>{children}</SmoothScrollProvider>
+          <SmoothScrollProvider>
+            {children}
+            <Footer />
+          </SmoothScrollProvider>
         </AuthProvider>
       </body>
     </html>
