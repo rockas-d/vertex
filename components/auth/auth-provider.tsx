@@ -40,22 +40,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const supabase = createClient();
+  // Held in state so the client identity is stable across renders.
+  const [supabase] = useState(() => createClient());
 
-  const fetchProfile = useCallback(async (userId: string) => {
+  const userId = user?.id ?? null;
+
+  const fetchProfile = useCallback(async (id: string) => {
     const { data } = await supabase
       .from("profiles")
       .select("*")
-      .eq("id", userId)
+      .eq("id", id)
       .single();
     setProfile(data as Profile | null);
   }, [supabase]);
 
   const refreshProfile = useCallback(async () => {
-    if (user?.id) {
-      await fetchProfile(user.id);
+    if (userId) {
+      await fetchProfile(userId);
     }
-  }, [user?.id, fetchProfile]);
+  }, [userId, fetchProfile]);
 
   useEffect(() => {
     const {

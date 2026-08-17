@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -44,13 +45,16 @@ export function AuthButton({ className }: AuthButtonProps) {
 
 export function SignOutButton({ className }: AuthButtonProps) {
   const [isLoading, setIsLoading] = useState(false);
+  const router = useRouter();
   const supabase = createClient();
 
   const handleSignOut = async () => {
     setIsLoading(true);
     try {
       await supabase.auth.signOut();
-      window.location.href = "/";
+      router.push("/");
+      // Drop cached server-rendered output tied to the old session.
+      router.refresh();
     } catch (error) {
       console.error("Sign out error:", error);
       setIsLoading(false);

@@ -13,12 +13,15 @@ import { cn } from "@/lib/utils";
 
 export default function OnboardingPage() {
   const router = useRouter();
-  const { user, profile, isLoading, needsOnboarding, refreshProfile } = useAuth();
+  const { user, profile, isLoading, refreshProfile } = useAuth();
   const supabase = createClient();
 
   const [username, setUsername] = useState("");
   const [isChecking, setIsChecking] = useState(false);
-  const [isAvailable, setIsAvailable] = useState<boolean | null>(null);
+  const [availability, setAvailability] = useState<{
+    username: string;
+    available: boolean;
+  } | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -37,11 +40,17 @@ export default function OnboardingPage() {
     }
   }, [isLoading, user, profile, router]);
 
+  const shouldCheckUsername = username.length >= 3;
+
+  // Availability is stored with the username it describes, so a stale result
+  // never lights up the indicator for a newer value.
+  const isAvailable =
+    shouldCheckUsername && availability?.username === username
+      ? availability.available
+      : null;
+
   useEffect(() => {
-    if (!username || username.length < 3) {
-      setIsAvailable(null);
-      return;
-    }
+    if (!shouldCheckUsername) return;
 
     const checkUsername = async () => {
       setIsChecking(true);
@@ -55,16 +64,15 @@ export default function OnboardingPage() {
 
       if (error) {
         setError("Error checking username");
-        setIsAvailable(null);
       } else {
-        setIsAvailable(data === null);
+        setAvailability({ username, available: data === null });
       }
       setIsChecking(false);
     };
 
     const debounce = setTimeout(checkUsername, 500);
     return () => clearTimeout(debounce);
-  }, [username, supabase]);
+  }, [username, supabase, shouldCheckUsername]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

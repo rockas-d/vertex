@@ -1,0 +1,5 @@
+{
+  "// typescript.tsdk": "TypeScript 6 language service. `typescript` resolves to the @typescript/typescript6 API shim, whose full compiler (with lib files and tsserver) ships as @typescript/old. Builds type-check with TypeScript 7 via `npm run typecheck`.",
+  "typescript.tsdk": "node_modules/@typescript/old/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": true
+}

@@ -43,18 +43,10 @@ next-env.d.ts
 # supabase
 /supabase/
 
-# testing
-__tests__/
-*.test.ts
-*.test.tsx
-*.spec.ts
-*.spec.tsx
-/e2e/
+# test output (tests and their configs are tracked)
 /test-results/
 /playwright-report/
-playwright.config.ts
-vitest.config.ts
-vitest.setup.ts
+/.playwright/
 
 # local dev
 .sisyphus/

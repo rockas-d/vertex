@@ -28,9 +28,15 @@ export default function SettingsPage() {
   const { user, profile, isLoading, refreshProfile } = useAuth();
   const supabase = createClient();
 
-  const [username, setUsername] = useState("");
+  // Drafts start empty and fall back to the loaded profile, so the fields track
+  // the profile without an effect syncing state on every refresh.
+  const [usernameDraft, setUsernameDraft] = useState<string | null>(null);
+  const [bioDraft, setBioDraft] = useState<string | null>(null);
   const [isChecking, setIsChecking] = useState(false);
-  const [isAvailable, setIsAvailable] = useState<boolean | null>(null);
+  const [availability, setAvailability] = useState<{
+    username: string;
+    available: boolean;
+  } | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -38,9 +44,13 @@ export default function SettingsPage() {
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
   const [avatarError, setAvatarError] = useState<string | null>(null);
-  const [bio, setBio] = useState("");
   const [isSavingBio, setIsSavingBio] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const username = usernameDraft ?? profile?.username ?? "";
+  const setUsername = setUsernameDraft;
+  const bio = bioDraft ?? profile?.bio ?? "";
+  const setBio = setBioDraft;
 
   const avatarUrl = profile?.avatar_url || user?.user_metadata?.avatar_url || user?.user_metadata?.picture;
   const fullName = user?.user_metadata?.full_name || user?.user_metadata?.name || "";
@@ -66,20 +76,18 @@ export default function SettingsPage() {
     }
   }, [isLoading, user, router]);
 
-  useEffect(() => {
-    if (profile?.username) {
-      setUsername(profile.username);
-    }
-    if (profile?.bio !== undefined) {
-      setBio(profile.bio || "");
-    }
-  }, [profile?.username, profile?.bio]);
+  const shouldCheckUsername =
+    username.length >= 3 && username !== profile?.username;
+
+  // Availability is stored with the username it describes, so a stale result
+  // never lights up the indicator for a newer value.
+  const isAvailable =
+    shouldCheckUsername && availability?.username === username
+      ? availability.available
+      : null;
 
   useEffect(() => {
-    if (!username || username.length < 3 || username === profile?.username) {
-      setIsAvailable(null);
-      return;
-    }
+    if (!shouldCheckUsername) return;
 
     const checkUsername = async () => {
       setIsChecking(true);
@@ -93,16 +101,15 @@ export default function SettingsPage() {
 
       if (error) {
         setError("Error checking username");
-        setIsAvailable(null);
       } else {
-        setIsAvailable(data === null);
+        setAvailability({ username, available: data === null });
       }
       setIsChecking(false);
     };
 
     const debounce = setTimeout(checkUsername, 500);
     return () => clearTimeout(debounce);
-  }, [username, supabase, profile?.username]);
+  }, [username, supabase, shouldCheckUsername]);
 
   const handleSaveUsername = async () => {
     if (!user || username.length < 3) return;
