@@ -27,30 +27,29 @@ export function ParameterSlider({
   disabled = false,
   className,
 }: ParameterSliderProps) {
-  const [inputValue, setInputValue] = React.useState(value.toString());
+  // While the field is being edited the draft wins; clearing it hands display
+  // back to the incoming value, so no effect has to sync the two.
+  const [draft, setDraft] = React.useState<string | null>(null);
   const inputRef = React.useRef<HTMLInputElement>(null);
 
-  React.useEffect(() => {
-    setInputValue(value.toFixed(2));
-  }, [value]);
+  const inputValue = draft ?? value.toFixed(2);
 
   const handleSliderChange = (values: number[]) => {
     const newValue = values[0];
+    setDraft(null);
     onChange(newValue);
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setInputValue(e.target.value);
+    setDraft(e.target.value);
   };
 
   const handleInputBlur = () => {
     const parsed = parseFloat(inputValue);
+    setDraft(null);
     if (!isNaN(parsed)) {
       const clamped = Math.max(min, Math.min(max, parsed));
       onChange(clamped);
-      setInputValue(clamped.toFixed(2));
-    } else {
-      setInputValue(value.toFixed(2));
     }
   };
 

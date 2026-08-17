@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { Header } from "@/components/layout";
@@ -145,51 +145,72 @@ function EmptyState({ hasFilters }: { hasFilters: boolean }) {
   );
 }
 
+type ExploreResult =
+  | {
+      key: string;
+      visualizations: PublicVisualization[];
+      total: number;
+      totalPages: number;
+    }
+  | { key: string; error: string };
+
 export default function ExplorePage() {
-  const [visualizations, setVisualizations] = useState<PublicVisualization[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState("");
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [total, setTotal] = useState(0);
+  const [retryCount, setRetryCount] = useState(0);
+  const [result, setResult] = useState<ExploreResult | null>(null);
   const { setColor } = useLogoColor();
 
-  const fetchVisualizations = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+  // The result carries the query it answers, so loading and data both derive
+  // from render state instead of being synced through the effect.
+  const queryKey = `${page}|${search}|${typeFilter}|${retryCount}`;
+  const isCurrent = result?.key === queryKey;
+  const loading = !isCurrent;
+  const error = isCurrent && "error" in result ? result.error : null;
+  const visualizations = isCurrent && !("error" in result) ? result.visualizations : [];
+  const total = isCurrent && !("error" in result) ? result.total : 0;
+  const totalPages = isCurrent && !("error" in result) ? result.totalPages : 1;
 
-    try {
+  useEffect(() => {
+    let cancelled = false;
+
+    const load = async () => {
       const params = new URLSearchParams();
       params.set("page", String(page));
       params.set("limit", "12");
       if (search) params.set("search", search);
       if (typeFilter) params.set("type", typeFilter);
 
-      const res = await fetch(`/api/explore?${params}`);
-      if (!res.ok) {
-        throw new Error("Failed to fetch visualizations");
+      try {
+        const res = await fetch(`/api/explore?${params}`);
+        if (!res.ok) {
+          throw new Error("Failed to fetch visualizations");
+        }
+
+        const data: ExploreResponse = await res.json();
+        if (cancelled) return;
+        setResult({
+          key: queryKey,
+          visualizations: data.data,
+          total: data.pagination.total,
+          totalPages: data.pagination.totalPages,
+        });
+      } catch (err) {
+        if (cancelled) return;
+        setResult({
+          key: queryKey,
+          error: err instanceof Error ? err.message : "Something went wrong",
+        });
       }
+    };
 
-      const data: ExploreResponse = await res.json();
-      setVisualizations(data.data);
-      setTotalPages(data.pagination.totalPages);
-      setTotal(data.pagination.total);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
-    } finally {
-      setLoading(false);
-    }
-  }, [page, search, typeFilter]);
+    load();
 
-  useEffect(() => {
-    fetchVisualizations();
-  }, [fetchVisualizations]);
-
-  useEffect(() => {
-    setPage(1);
-  }, [search, typeFilter]);
+    return () => {
+      cancelled = true;
+    };
+  }, [queryKey, page, search, typeFilter]);
 
   useEffect(() => {
     const color = typeFilter ? TYPE_COLORS[typeFilter] : null;
@@ -234,7 +255,10 @@ export default function ExplorePage() {
                   return (
                     <button
                       key={value}
-                      onClick={() => setTypeFilter(value)}
+                      onClick={() => {
+                        setTypeFilter(value);
+                        setPage(1);
+                      }}
                       className={cn(
                         "font-mono text-sm tracking-wider transition-all",
                         isSelected
@@ -263,7 +287,10 @@ export default function ExplorePage() {
                   type="text"
                   placeholder="Search..."
                   value={search}
-                  onChange={(e) => setSearch(e.target.value)}
+                  onChange={(e) => {
+                    setSearch(e.target.value);
+                    setPage(1);
+                  }}
                   className="pl-9 pr-4 py-2 bg-transparent border border-white/10 rounded-lg font-mono text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-white/20 transition-colors w-40 sm:w-48"
                 />
               </div>
@@ -280,7 +307,7 @@ export default function ExplorePage() {
                 className="text-center py-16"
               >
                 <p className="text-destructive mb-4">{error}</p>
-                <Button onClick={fetchVisualizations}>Try Again</Button>
+                <Button onClick={() => setRetryCount((n) => n + 1)}>Try Again</Button>
               </motion.div>
             ) : visualizations.length === 0 ? (
               <EmptyState hasFilters={typeFilter !== "" || search !== ""} />

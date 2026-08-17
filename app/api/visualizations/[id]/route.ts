@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { LIMITS } from "@/lib/constants";
-import type { Visualization } from "@/lib/supabase/types";
+import type { Visualization, VisualizationUpdate } from "@/lib/supabase/types";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -71,7 +71,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
     );
   }
 
-  const updateData: Record<string, unknown> = {};
+  const updateData: VisualizationUpdate = {};
   if (title !== undefined) updateData.title = title;
   if (equation !== undefined) updateData.equation = equation;
   if (visualization_type !== undefined) updateData.visualization_type = visualization_type;
